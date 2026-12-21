@@ -1,0 +1,6 @@
+[Invented sample source for testing. Not a real page.]
+Thread: Which plant watering app did you actually keep?
+user_fern: I tried three apps. The only one I kept reminds me when I make coffee in the morning.
+user_moss: Fixed 9am alerts never worked for me, I was always on the train. Deleted it after two weeks.
+user_ivy: I just want one notification a day listing everything that needs water.
+user_fern: Same here. Per-plant alerts made me mute the whole app.

@@ -1,0 +1,17 @@
+{
+  "role": "researcher",
+  "kind": "findings",
+  "model": "sonnet",
+  "objective": "Question: which kind of watering reminder do people keep using, and which do they drop?\nSuccess signal, written before looking: at least two sources say which kind people keep or drop.\nSources: only the files in sources/. The web is not available in this step.\nOutputs: findings/records.md in the evidence-records format, and findings/write-up.md.",
+  "checks": [
+    "python3 checks/verify_quotes.py findings/records.md",
+    "test -s findings/write-up.md"
+  ],
+  "expect": {
+    "verdict": "none"
+  },
+  "unchanged": [
+    "sources/forum-thread.txt",
+    "sources/study-summary.txt"
+  ]
+}

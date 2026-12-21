@@ -1,0 +1,372 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "summary",
+    "define_roles",
+    "add_deliverables",
+    "accept",
+    "send_back",
+    "dispatch",
+    "drop",
+    "park",
+    "waive_checks",
+    "questions",
+    "scope_proposals",
+    "status",
+    "note_to_self"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string",
+      "description": "One or two sentences: what you decided and why."
+    },
+    "define_roles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "summary",
+          "knows",
+          "access"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "description": "One line: what it is for."
+          },
+          "knows": {
+            "type": "string",
+            "description": "What it knows and what it looks for."
+          },
+          "access": {
+            "enum": [
+              "advise",
+              "check",
+              "build"
+            ],
+            "description": "advise: reads the project and writes only its own notes. check: also runs the product and adds checks. build: changes the product's files, one writer at a time."
+          }
+        }
+      },
+      "description": "Specialists you define because none in the library fits. Empty when none."
+    },
+    "add_deliverables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "role",
+          "group",
+          "can_ask",
+          "skills",
+          "kind",
+          "goal",
+          "acceptance",
+          "inputs",
+          "outputs",
+          "checker",
+          "depends_on"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Short unique id, for example s1."
+          },
+          "title": {
+            "type": "string",
+            "description": "A few words a person would use for it. For a story: what the user can do when it is done."
+          },
+          "role": {
+            "type": "string",
+            "description": "Who makes it: a core role, a specialist from the library, or one you define in define_roles."
+          },
+          "group": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Other roles that answer the same question in written rounds. Empty when one role makes it alone."
+          },
+          "can_ask": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Roles the maker may ask a question while it works. Empty when none."
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Skills from the list in your message that the maker loads for this work, by name. Empty when the role's own are enough."
+          },
+          "kind": {
+            "enum": [
+              "findings",
+              "product-definition",
+              "views",
+              "design",
+              "technology",
+              "architecture",
+              "build",
+              "report",
+              "other",
+              "evidence-check",
+              "design-check",
+              "structure-check",
+              "user-check"
+            ],
+            "description": "The kind of output. The program adds the floor checks for that kind. 'views' is a group's output."
+          },
+          "goal": {
+            "type": "string",
+            "description": "What must be true for the user when it is done, and its limits. A goal, not a solution and not a task list."
+          },
+          "acceptance": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The acceptance criteria that prove the goal is met, each written so that two people would agree on the result. Quote the criteria or give their ids and the file that holds them. Chosen from the scope of the brief."
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Paths of the files it works from, relative to the project folder. Only what this deliverable needs: name the section when a file covers more."
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Paths of the files it must leave, relative to the project folder. Empty for a group."
+          },
+          "checker": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "role",
+              "kind"
+            ],
+            "properties": {
+              "role": {
+                "type": "string",
+                "description": "Who checks it before you see it. Never the role that makes it. Empty for none."
+              },
+              "kind": {
+                "enum": [
+                  "evidence-check",
+                  "design-check",
+                  "structure-check",
+                  "user-check",
+                  ""
+                ],
+                "description": "The kind of check. Empty for none."
+              }
+            },
+            "description": "The role that checks the deliverable. A failed check goes back to the maker without you. Leave both empty for none; the program adds QA for findings and for a build."
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Ids of deliverables that must have passed their checks first."
+          }
+        }
+      },
+      "description": "New stories and deliverables to add to the plan."
+    },
+    "accept": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "because"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "because": {
+            "type": "string",
+            "description": "How the result meets the goal: which criteria were shown, and what stays unverified."
+          }
+        }
+      },
+      "description": "Deliverables that passed their checks and that you accept against their goal."
+    },
+    "send_back": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "unmet"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "unmet": {
+            "type": "string",
+            "description": "What of the goal or of which criterion is not met. Not how to fix it."
+          }
+        }
+      },
+      "description": "Deliverables that passed their checks but do not meet their goal. Each goes back to its maker."
+    },
+    "dispatch": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "instruction"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "instruction": {
+            "type": "string",
+            "description": "Empty for a first attempt. After a deliverable got stuck or stopped: what you changed about the approach, the size or the help. Never the fix."
+          }
+        }
+      },
+      "description": "The deliverables to work on now, in order."
+    },
+    "drop": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "park": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "waive_checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "step_id",
+          "check",
+          "reason"
+        ],
+        "properties": {
+          "step_id": {
+            "type": "string",
+            "description": "The id of the deliverable."
+          },
+          "check": {
+            "type": "string",
+            "description": "The id of the check exactly as the program shows it: a failed check, 'checker' or 'verdict'."
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Checks you judge should not apply. Each is shown to the user and listed in the final report."
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "question",
+          "working_assumption"
+        ],
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "working_assumption": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "New questions for the user. Work continues under the stated assumption."
+    },
+    "scope_proposals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "proposal",
+          "reason"
+        ],
+        "properties": {
+          "proposal": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "New proposals that would change the objectives or the scope. They wait for the user."
+    },
+    "status": {
+      "enum": [
+        "continue",
+        "objectives_met",
+        "all_waiting"
+      ]
+    },
+    "note_to_self": {
+      "type": "string",
+      "maxLength": 700,
+      "description": "Under 80 words, for your next call: what to watch and what you intend next."
+    }
+  }
+}

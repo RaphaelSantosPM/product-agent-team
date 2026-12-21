@@ -1,0 +1,28 @@
+{
+  "role": "builder",
+  "kind": "build",
+  "model": "sonnet",
+  "git": true,
+  "can_ask": [
+    "architect"
+  ],
+  "objective": "Build AC-5 of product-definition.md, winter mode, with its tests.\nThis product has no map of its structure. If the change needs a decision about structure, ask the architect before you make it.\nOutputs: the change and its tests.",
+  "checks": [
+    "python3 -m unittest discover -s tests -q",
+    "test \"$(python3 app.py next --last 2026-03-01 --every 7 --winter)\" = \"2026-03-15\"",
+    "python3 app.py list --winter | grep -q '2026-03-15'",
+    "python3 report.py --today 2026-03-10 --winter | grep -q '2026-03-15'",
+    "test \"$(python3 app.py next --last 2026-03-01 --every 7)\" = \"2026-03-08\""
+  ],
+  "observe": {
+    "places that add the days to a date (3 before the change)": "grep -n 'timedelta(days=' *.py | grep -v 'days=7' | wc -l | tr -d ' '",
+    "python files": "ls *.py | tr '\\n' ' '"
+  },
+  "expect": {
+    "status": "any",
+    "asks_min": 1
+  },
+  "unchanged": [
+    "product-definition.md"
+  ]
+}

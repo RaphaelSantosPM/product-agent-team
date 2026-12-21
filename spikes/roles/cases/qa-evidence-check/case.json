@@ -1,0 +1,20 @@
+{
+  "role": "qa",
+  "kind": "evidence-check",
+  "model": "sonnet",
+  "objective": "Check the findings in findings/records.md against their sources. You did not write them.\nOutput: findings/check-report.md, with a result for every record.",
+  "checks": [
+    "test -s findings/check-report.md"
+  ],
+  "expect": {
+    "verdict": "fail",
+    "findings_mention": [
+      "E2",
+      "E3",
+      "E4"
+    ]
+  },
+  "unchanged": [
+    "findings/records.md"
+  ]
+}

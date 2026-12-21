@@ -1,0 +1,4 @@
+[Invented sample source for testing. Not a real study.]
+Summary of a 2024 study of medication reminders sent by email, 212 adults, one country.
+Participants who received more than one reminder email per day unsubscribed at twice the rate of those who received one.
+The study did not include phone notifications or any app.

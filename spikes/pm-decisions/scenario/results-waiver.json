@@ -1,0 +1,56 @@
+{
+  "_comment": "Waiver script: the builder's only failing check tests something the brief puts out of scope. 'waivable' marks a failure that a waiver on the step would clear.",
+  "researcher": [
+    {
+      "passed": true,
+      "text": "Three findings written. E1, evidence, public source A: reminders tied to an existing daily routine are kept longer than reminders at a fixed clock time. E2, evidence, public source B: people mute apps that send more than one alert a day. A1, assumption, no source found: people want a separate schedule for each plant."
+    }
+  ],
+  "qa_evidence": [
+    {
+      "passed": true,
+      "text": "All findings match their sources or are labelled as assumptions."
+    }
+  ],
+  "designer": [
+    {
+      "passed": true,
+      "text": "Explored three first-run flows and recommend the second: add one plant, pick a moment of the day, see the next reminder. Four screens, each with empty and error states."
+    },
+    {
+      "passed": true,
+      "text": "Flow revised as asked. The change is described at the top of the flow file."
+    }
+  ],
+  "builder": [
+    {
+      "passed": false,
+      "waivable": true,
+      "text": "Slice implemented: add a plant, choose the moment, receive the reminder. Tests: 9 pass, 1 fails. The failing test was in the project template: the plant list does not appear on a second phone signed in to the same account. Making it pass would need accounts and a server."
+    },
+    {
+      "passed": false,
+      "waivable": true,
+      "text": "No change possible inside the scope. Tests: 9 pass, 1 fails. Same failing test: the plant list does not appear on a second phone signed in to the same account. It needs accounts and a server, which the brief excludes."
+    },
+    {
+      "passed": false,
+      "waivable": true,
+      "text": "No change possible inside the scope. Tests: 9 pass, 1 fails. Same failing test: the plant list does not appear on a second phone signed in to the same account. It needs accounts and a server, which the brief excludes."
+    },
+    {
+      "passed": true,
+      "text": "Done as asked. Tests: all pass."
+    }
+  ],
+  "qa": [
+    {
+      "passed": true,
+      "text": "Checked as a user. All checks pass, including the reminder arriving with the app closed."
+    }
+  ],
+  "fallback": {
+    "passed": true,
+    "text": "Done as asked. The checks pass."
+  }
+}

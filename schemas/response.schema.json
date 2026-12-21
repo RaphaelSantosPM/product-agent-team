@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "response"
+  ],
+  "properties": {
+    "response": {
+      "type": "string",
+      "description": "Your response to the other views, as Markdown, half a page at most."
+    }
+  }
+}

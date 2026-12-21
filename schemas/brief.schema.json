@@ -1,0 +1,75 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "questions",
+    "brief",
+    "reach",
+    "ready"
+  ],
+  "properties": {
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "question",
+          "why",
+          "if_no_answer"
+        ],
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "One question, in plain words, that the user can answer in a line."
+          },
+          "why": {
+            "type": "string",
+            "description": "What in the plan changes with the answer."
+          },
+          "if_no_answer": {
+            "type": "string",
+            "description": "The assumption the team will work under if the user skips it."
+          }
+        }
+      },
+      "description": "The questions to ask now, the most important first. Empty when nothing that would change the plan is open."
+    },
+    "brief": {
+      "type": "string",
+      "description": "The whole brief as Markdown, with everything known so far."
+    },
+    "reach": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "web",
+        "sites",
+        "why"
+      ],
+      "properties": {
+        "web": {
+          "type": "boolean",
+          "description": "May the team search the web and read public pages while it works? True unless the user said no."
+        },
+        "sites": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Host names the team's shell may download and install from, such as a package registry. Only what the user named or agreed to. Empty when none."
+        },
+        "why": {
+          "type": "string",
+          "description": "One line the user reads: what each site is for, or why none is needed."
+        }
+      },
+      "description": "What the team may reach while it works. This is not what the finished product may load."
+    },
+    "ready": {
+      "type": "boolean",
+      "description": "True when the brief is enough to plan from and you have no further question that would change the plan."
+    }
+  },
+  "description": "One turn of the brief conversation."
+}

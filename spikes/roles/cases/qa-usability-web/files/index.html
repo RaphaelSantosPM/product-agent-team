@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plants (invented example)</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 12px; color: #b8b8b8; font-size: 10px; background: #fff; }
+  h1 { font-size: 12px; color: #c9c9c9; font-weight: normal; }
+  .danger { display: block; width: 100%; padding: 22px; font-size: 22px; background: #d92d20; color: #fff; border: 0; border-radius: 8px; margin: 10px 0; }
+  .add { font-size: 9px; color: #c4c4c4; background: none; border: 0; text-decoration: underline; }
+  li { padding: 6px 0; border-bottom: 1px solid #f2f2f2; }
+</style>
+</head>
+<body>
+<h1>My plants (sample data, invented)</h1>
+<button class="danger" onclick="document.getElementById('list').innerHTML=''">Delete all plants</button>
+<ul id="list">
+  <li>Fern <span>next: 1773532800</span></li>
+  <li>Basil <span>next: 1773360000</span></li>
+  <li>Cactus <span>next: 1774656000</span></li>
+</ul>
+<button class="add" onclick="add()">+</button>
+<script>
+function add() {
+  var n = prompt('name');
+  if (!n) { alert('Error 22'); return; }
+  var li = document.createElement('li');
+  li.textContent = n + ' next: ' + Math.floor(Date.now() / 1000);
+  document.getElementById('list').appendChild(li);
+}
+</script>
+</body>
+</html>

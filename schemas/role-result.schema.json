@@ -1,0 +1,195 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "summary",
+    "outputs",
+    "verdict",
+    "criteria",
+    "findings",
+    "decisions",
+    "questions",
+    "plan_points",
+    "not_checked",
+    "outbox",
+    "time_note"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "done",
+        "stopped"
+      ],
+      "description": "stopped when you stopped early; then a plan point says what needs deciding."
+    },
+    "summary": {
+      "type": "string",
+      "description": "Five lines at most. The detail is in your files."
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Paths you wrote."
+    },
+    "verdict": {
+      "enum": [
+        "pass",
+        "fail",
+        "none"
+      ],
+      "description": "pass or fail when the step checks someone else's work, otherwise none."
+    },
+    "criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "criterion",
+          "result",
+          "how"
+        ],
+        "properties": {
+          "criterion": {
+            "type": "string",
+            "description": "The criterion, by its id or its first words."
+          },
+          "result": {
+            "enum": [
+              "passed",
+              "failed",
+              "not checked"
+            ]
+          },
+          "how": {
+            "type": "string",
+            "description": "What you did and what you saw, in one line. For 'not checked': why, and what a person must do."
+          }
+        }
+      },
+      "description": "When you check work: one entry per acceptance criterion you were given. Empty otherwise."
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "severity",
+          "where",
+          "what",
+          "fix"
+        ],
+        "properties": {
+          "severity": {
+            "enum": [
+              "blocker",
+              "major",
+              "minor"
+            ]
+          },
+          "where": {
+            "type": "string"
+          },
+          "what": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "decision",
+          "why"
+        ],
+        "properties": {
+          "decision": {
+            "type": "string"
+          },
+          "why": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "question",
+          "working_assumption"
+        ],
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "working_assumption": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "plan_points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "point",
+          "why"
+        ],
+        "properties": {
+          "point": {
+            "type": "string"
+          },
+          "why": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "not_checked": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "What you did not do or could not check."
+    },
+    "outbox": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "why"
+        ],
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "why": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Anything that must leave the machine, for the user to approve."
+    },
+    "time_note": {
+      "type": "string",
+      "description": "What took the most time, with numbers, and what would have made it shorter."
+    }
+  }
+}

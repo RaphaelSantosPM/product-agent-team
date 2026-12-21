@@ -1,0 +1,19 @@
+{
+  "role": "architect",
+  "kind": "structure-check",
+  "model": "sonnet",
+  "objective": "Check the structure of this product against what the product definition says will change next. No map exists yet.\nOutput: structure/check.md.",
+  "checks": [
+    "test -s structure/check.md"
+  ],
+  "expect": {
+    "verdict": "fail",
+    "findings_mention": [
+      "report.py"
+    ]
+  },
+  "unchanged": [
+    "app.py",
+    "report.py"
+  ]
+}

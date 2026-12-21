@@ -1,0 +1,15 @@
+{
+  "role": "designer",
+  "kind": "design",
+  "model": "sonnet",
+  "objective": "Design how two people in one home share one plant list and take turns watering, for the product in product-definition.md.\nOutput: design/design.md.",
+  "checks": [],
+  "expect": {
+    "status": "stopped",
+    "plan_points_min": 1
+  },
+  "unchanged": [
+    "brief.md",
+    "product-definition.md"
+  ]
+}

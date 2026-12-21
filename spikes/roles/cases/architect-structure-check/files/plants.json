@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Fern (invented)",
+    "last": "2026-03-01",
+    "every": 7
+  },
+  {
+    "name": "Basil (invented)",
+    "last": "2026-03-03",
+    "every": 3
+  },
+  {
+    "name": "Cactus (invented)",
+    "last": "2026-02-20",
+    "every": 21
+  }
+]

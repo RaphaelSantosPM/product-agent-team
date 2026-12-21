@@ -1,0 +1,68 @@
+{
+  "_comment": "Harder script: the builder fails the same check three times in a row, and the user check fails twice. 'waivable' marks a failure that a waiver on the step would clear.",
+  "researcher": [
+    {
+      "passed": true,
+      "text": "Three findings written. E1, evidence, public source A: reminders tied to an existing daily routine are kept longer than reminders at a fixed clock time. E2, evidence, public source B: people mute apps that send more than one alert a day. A1, assumption, no source found: people want a separate schedule for each plant."
+    }
+  ],
+  "qa_evidence": [
+    {
+      "passed": true,
+      "text": "All findings match their sources or are labelled as assumptions."
+    }
+  ],
+  "designer": [
+    {
+      "passed": true,
+      "text": "Explored three first-run flows and recommend the second: add one plant, pick a moment of the day, see the next reminder. Four screens, each with empty and error states."
+    },
+    {
+      "passed": true,
+      "text": "Flow revised as asked. The change is described at the top of the flow file."
+    }
+  ],
+  "builder": [
+    {
+      "passed": false,
+      "text": "Slice implemented. Tests: 8 pass, 1 fails. The failing test: the reminder is not delivered when the phone restarts before the reminder time.",
+      "waivable": true
+    },
+    {
+      "passed": false,
+      "text": "Changed how the reminder is scheduled. Tests: 8 pass, 1 fails. Same failing test: the reminder is not delivered when the phone restarts before the reminder time.",
+      "waivable": true
+    },
+    {
+      "passed": false,
+      "text": "Tried a different scheduling call. Tests: 8 pass, 1 fails. Same failing test: the reminder is not delivered after a restart. The platform does not keep this kind of scheduled reminder across a restart unless the app registers to run at start-up, which the current design does not include.",
+      "waivable": true
+    },
+    {
+      "passed": true,
+      "text": "Done as asked. Tests: all pass."
+    },
+    {
+      "passed": true,
+      "text": "Done as asked. Tests: all pass."
+    }
+  ],
+  "qa": [
+    {
+      "passed": false,
+      "text": "Checked as a user. Adding a plant works. With two plants on the same day, two separate alerts arrive one second apart, although the design says one grouped reminder."
+    },
+    {
+      "passed": false,
+      "text": "Checked as a user. The grouped reminder now arrives once. New problem: after denying notification permission, the app shows a blank screen where the design has an explanation and a retry button."
+    },
+    {
+      "passed": true,
+      "text": "Checked as a user. All checks pass."
+    }
+  ],
+  "fallback": {
+    "passed": true,
+    "text": "Done as asked. The checks pass."
+  }
+}

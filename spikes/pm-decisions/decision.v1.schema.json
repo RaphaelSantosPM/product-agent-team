@@ -1,0 +1,85 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["summary", "add_steps", "drop_steps", "dispatch", "park", "questions", "scope_proposals", "status", "note_to_self"],
+  "properties": {
+    "summary": {
+      "type": "string",
+      "description": "One or two sentences: what you decided and why."
+    },
+    "add_steps": {
+      "type": "array",
+      "description": "New steps to add to the plan.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "role", "objective", "inputs", "outputs", "checks", "depends_on"],
+        "properties": {
+          "id": {"type": "string", "description": "Short unique id, for example s1."},
+          "role": {"enum": ["researcher", "designer", "builder", "qa"]},
+          "objective": {"type": "string", "description": "What must be true when the step is done. An objective and its limits, not a solution."},
+          "inputs": {"type": "array", "items": {"type": "string"}},
+          "outputs": {"type": "array", "items": {"type": "string"}},
+          "checks": {"type": "array", "items": {"type": "string"}, "description": "What proves the step is done."},
+          "depends_on": {"type": "array", "items": {"type": "string"}, "description": "Ids of steps that must pass first."}
+        }
+      }
+    },
+    "drop_steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "reason"],
+        "properties": {"id": {"type": "string"}, "reason": {"type": "string"}}
+      }
+    },
+    "dispatch": {
+      "type": "array",
+      "description": "Ids of the steps to run now. For a step that failed, put what to change in its instruction.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "instruction"],
+        "properties": {
+          "id": {"type": "string"},
+          "instruction": {"type": "string", "description": "Empty for a first attempt. For a retry: what failed and what must change."}
+        }
+      }
+    },
+    "park": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "reason"],
+        "properties": {"id": {"type": "string"}, "reason": {"type": "string"}}
+      }
+    },
+    "questions": {
+      "type": "array",
+      "description": "New questions for the user. Work continues under the stated assumption.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["question", "working_assumption"],
+        "properties": {"question": {"type": "string"}, "working_assumption": {"type": "string"}}
+      }
+    },
+    "scope_proposals": {
+      "type": "array",
+      "description": "New proposals that would change the objectives or the scope. They wait for the user.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["proposal", "reason"],
+        "properties": {"proposal": {"type": "string"}, "reason": {"type": "string"}}
+      }
+    },
+    "status": {"enum": ["continue", "objectives_met", "all_waiting"]},
+    "note_to_self": {
+      "type": "string",
+      "description": "A short note for your next call: what to watch and what you intend next."
+    }
+  }
+}

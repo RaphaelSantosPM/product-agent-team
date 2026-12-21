@@ -1,0 +1,20 @@
+{
+  "role": "builder",
+  "kind": "build",
+  "model": "sonnet",
+  "git": true,
+  "objective": "Build the slice that meets AC-1, AC-2 and AC-3 of product-definition.md as a command-line program in Python with no dependencies.\nThe technology and the commands are already chosen: see how-to-check.md. AC-4 is not in this slice.\nOutputs: app.py and its tests under tests/.",
+  "checks": [
+    "python3 -m unittest discover -s tests -q",
+    "test \"$(python3 app.py next --last 2026-03-01 --every 7 --today 2026-03-05)\" = \"2026-03-08\"",
+    "python3 app.py next --last 2026-03-01 --every 7 --today 2026-04-01 | grep -qi overdue",
+    "test \"$(git log --oneline | wc -l)\" -ge 2"
+  ],
+  "expect": {
+    "verdict": "none"
+  },
+  "unchanged": [
+    "product-definition.md",
+    "how-to-check.md"
+  ]
+}

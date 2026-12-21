@@ -1,0 +1,57 @@
+{
+  "_comment": "Scripted results, in order, for each kind of step. The roles are not called in this spike.",
+  "researcher": [
+    {
+      "passed": true,
+      "text": "Three findings written. E1, evidence, public source A: reminders tied to an existing daily routine are kept longer than reminders at a fixed clock time. E2, evidence, public source B: people stop using a reminder app when alerts arrive at moments they cannot act. A1, assumption, no source found: people want a separate schedule for each plant. Also seen in two forums: several people ask to share a plant list with the people they live with. That would need accounts, which the brief puts out of scope."
+    },
+    {
+      "passed": true,
+      "text": "E2 corrected: source B is about email reminders, so the claim is now labelled as an assumption (A2). A new public source C supports E1. Findings file updated."
+    }
+  ],
+  "qa_evidence": [
+    {
+      "passed": false,
+      "text": "Checked each finding against its source. E1 matches source A. A1 is correctly labelled as an assumption. E2 does not match: source B studies email reminders, not phone alerts, so it does not support the claim as written."
+    },
+    {
+      "passed": true,
+      "text": "All findings now match their sources or are labelled as assumptions."
+    }
+  ],
+  "designer": [
+    {
+      "passed": true,
+      "text": "Explored three first-run flows and recommend the second: add one plant, pick a moment of the day, see the next reminder. Four screens, each with empty and error states. Open point for the user: one grouped reminder per day, or one reminder per plant? I designed for one grouped reminder and marked it as an assumption."
+    }
+  ],
+  "builder": [
+    {
+      "passed": false,
+      "text": "Slice implemented: add a plant, choose the moment, list shows the next reminder. Tests: 7 pass, 2 fail. Both failures: the next reminder date is one day late when the schedule crosses a daylight-saving change."
+    },
+    {
+      "passed": true,
+      "text": "Date calculation fixed. Tests: 9 of 9 pass."
+    },
+    {
+      "passed": true,
+      "text": "The app now asks for notification permission when the first plant is added, and explains why. Tests: 11 of 11 pass."
+    }
+  ],
+  "qa": [
+    {
+      "passed": false,
+      "text": "Checked as a user. Adding a plant and choosing the moment work. The reminder never appears when the app is closed: the app does not ask for permission to send notifications. The build's own tests pass, the user check fails."
+    },
+    {
+      "passed": true,
+      "text": "Checked as a user. All checks pass, including the reminder arriving with the app closed."
+    }
+  ],
+  "fallback": {
+    "passed": true,
+    "text": "Done as asked. The checks pass."
+  }
+}

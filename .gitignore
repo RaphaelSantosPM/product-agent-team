@@ -1,0 +1,8 @@
+# Raw outputs of spikes and runs: they can hold session ids and local paths
+out/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Eval results written by the eval tool
+results/

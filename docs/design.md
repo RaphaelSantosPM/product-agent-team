@@ -1,0 +1,306 @@
+# Design of version 1
+
+**Status:** the program that runs the team is built and has made three real runs on small invented briefs, two that build a product and one that is discovery only; see [program-tests.md](program-tests.md). Setup, the plugin, the viewer, the evals and the hooks inside a call are not built. Each section says what is built.
+
+**Two terms.** "The user" is the person who installs and briefs the team, a product manager. "The PM agent" is the agent that plans and orchestrates.
+
+## What it is
+
+A team of agents that a product manager installs into Claude Code from GitHub. The user opens their usual client (the Claude Code app or CLI, or a terminal such as Orca's), briefs the team in a short conversation, approves a plan, and leaves the team to work for hours on a 0-to-1 product task. The brief decides the kind of work: a mobile, web or desktop app, a design, discovery only, or a mix.
+
+## Scope of version 1
+
+**In**
+
+- Claude Code as the harness, on Pro and Max subscriptions.
+- Five core roles: PM agent, researcher, designer, builder, QA.
+- Discovery as a tested kind of work, with its methods shipped as skills.
+- Markdown inside the project as the knowledge store.
+- Isolation by default. The user approves the plan at the start and approves anything that leaves the machine.
+- A local event log with a small viewer, an eval suite, and checks before and after every step.
+- Setup, brief and run commands, with a smoke test at setup.
+
+**Not in version 1, but kept addable**
+
+- Another harness. Other vendors' models come with those harnesses, because Claude Code does not support non-Claude models.
+- Export of knowledge to an outside tool.
+- Export of the event log to an OpenTelemetry backend.
+
+**Not possible**
+
+- The Claude Free plan, which does not include Claude Code.
+
+## Principles
+
+1. **An agent decides; code carries out and enforces.** What happens next is the PM agent's judgment. Making calls, running checks, passing a failed check back to its maker, recording and waiting are code.
+2. **One call per decision and per role step, with a fresh context and state on disk.** The PM agent's continuity is the plan and the decisions log, not one long conversation.
+3. **Scripts check first.** An agent's approval is the weakest gate, so it comes last and is measured.
+4. **A rule that must hold is a mechanism.** It lives in the sandbox, a hook or the program, not in a paragraph an agent may skip.
+5. **A run never waits on the user.** What needs the user is queued, and the work that does not depend on it continues.
+6. **Everything is measured at the source.** The program records each call from the call's own result.
+7. **The shared part names no project, tool or harness.** A check fails the build when such a term appears there.
+8. **The smallest team that passes.** A role is on by default only if removing it makes eval results worse.
+9. **A method is a skill; an agent is for context or independence.** A written way of doing a piece of work is a skill any role can load. An agent exists only where the work needs its own context or must be independent of the author.
+10. **Goals, not solutions.** The PM agent gives each role a goal and its limits. The role chooses how, and the PM agent never says how a thing is fixed or rebuilt.
+12. **Small steps a person can judge.** The work is split into stories and deliverables, each with acceptance criteria, built one on top of the other so that the product runs after each.
+13. **Each piece of work reads only its own part.** A story names the section of the design and the part of the product it needs. Cost per story must not grow with the size of the product.
+11. **Time is a plan, not a stop.** An overrun is logged with its cause and next step, and work continues.
+
+## How a run works
+
+```
+THE USER, in their usual client
+   brief, as a conversation: the planner asks what would change the plan
+        ──> the PM agent writes the plan ──> the user approves ──> start
+                                                          │
+   ┌──────────────────────────────────────────────────────┘
+   ▼
+   THE LOOP, run by the program, with no human in it
+     1. call the PM agent   it reads the brief, the plan, its decisions and the latest
+                            results; it accepts what passed, adds stories and
+                            deliverables, and says which ones are worked on next
+     2. for each one, without the PM agent:
+          the maker works   fresh context, only the tools that role needs
+          the program checks  which files changed, the floor for the kind of output,
+                            the check command
+          the checker checks  against the goal and each acceptance criterion
+          a failed check goes straight back to the maker with the findings,
+          round after round, as long as each round improves the result
+     3. record              tokens, cost, time, rounds, files and folders changed
+     back to 1 when each one has passed, got stuck or stopped early,
+     until the PM agent says the objectives are met
+     or everything left is waiting on the user
+   │
+   ▼
+   WAITING FOR THE USER, without stopping the rest
+     outbox       anything that must leave the machine
+     questions    each with the assumption the team is working under
+     waivers      each check the PM agent judged should not apply, with its reason
+   │
+   ▼
+   final report + viewer + memory folded for the next run
+```
+
+**The brief conversation.** Before a run the planner reads what the user wrote and asks the few questions whose answers would change the plan, at most four at a time. Each question says what it changes and what the team will assume if the user skips it. What stays unsettled is written into the brief as assumptions the user can correct. The conversation always settles the design system: the user names one, or says none and the team designs its own look. It is built as a command that takes one turn at a time, so it works from any client, and as a skill a client's own agent can follow.
+
+**The unit of the plan.** A story is something a user can do from end to end when it is done, however thin. Other work is a deliverable: findings that answer a named question, a design a person can walk through, a choice of technology. Each has a title in the user's words, a goal, acceptance criteria, a maker and a checker. The first story is the thinnest journey that already works, and each later one adds to a product that runs.
+
+**What the PM agent does.** It breaks the goal into stories and deliverables, accepts each one against its goal when it has passed its checks, and decides what comes next. It may change the plan inside the objectives the user approved. A change to the objectives or the scope is recorded as a proposal for the user while work continues inside the approved scope.
+
+**What the PM agent does not do.** It does not say how a thing is built, fixed or rebuilt, and it is not called when a check fails. When it does not accept a result that passed its checks, it says what of the goal is not met, and the maker decides how to meet it.
+
+**When the PM agent sees a story or deliverable.**
+
+- **Ready:** it passed the program's checks and its checker. The PM agent accepts it or sends it back.
+- **Stuck:** a round did not improve it. The same checks of the program failed again, or the checker found no fewer blocking problems than the round before, or a call failed. The PM agent changes the approach, the size or the help, or parks it.
+- **Stopped early:** a role handed back because finishing would be waste and the decision is not its own.
+
+**What the program holds, whatever the PM agent decides.**
+
+- A story or deliverable is not ready while a check of the program or its checker fails, and the work is not done until the PM agent has accepted it.
+- Findings and a build always have a checker; the program adds QA when none is named. The checker is never the maker.
+- A check is switched off only by a waiver the PM agent records with its reason, never by an instruction to a role.
+- Nothing leaves the machine without the user's approval.
+- Every call is recorded.
+
+**What keeps a run going for hours.** The table lists what could halt a run and what happens instead.
+
+| What could stop a run | What happens instead |
+| --- | --- |
+| A usage limit | The program waits for the reset and continues |
+| A crash or a closed laptop lid | The program continues from the last saved call, inside the same round |
+| A check fails | The findings go back to the maker and the result is checked again |
+| Rounds that do not improve the result | The story is marked stuck and goes to the PM agent, which changes the approach or parks it |
+| Decisions that make no progress | The program tells the PM agent so. Five decisions in a row that it rejected whole end the run with the reasons |
+| The PM agent has a question for the user | It records the question and the assumption it will work under, then continues |
+| A change to the objectives or the scope | It is recorded as a proposal; work continues inside the approved scope |
+| Something must leave the machine | It waits in the outbox while work that does not depend on it continues |
+
+A run ends when the objectives are met or when everything left is waiting on the user. The final report lists every assumption and waiver and what was built on each.
+
+## The parts
+
+| Part | What it does |
+| --- | --- |
+| Program (Python, standard library only) | Calls the PM agent and the roles through the adapter, runs checks, keeps the queues, waits at usage limits, resumes after a crash |
+| PM agent | Plans from the brief and decides every next step |
+| Harness adapter | Turns a role and an objective into one headless call with that role's model, effort, tools and settings; reads back the result and usage. Version 1 has one adapter, for Claude Code |
+| Role definitions | One neutral file per role: purpose, what it may touch, what it must return |
+| Skills | Methods a role loads when it needs them. The user can also call them directly in their client |
+| Tool server | Runs next to a role call, outside the sandbox, for what a role cannot do from inside it: ask another role, and open the product in a real browser |
+| Living plan and decisions log | The steps for this brief and every change to them with its reason. Written by the PM agent, validated by code |
+| Checks | Scripts that run before and after each step, plus hooks inside each call |
+| Queues | The outbox, the questions and the waivers, cleared by the user when they return |
+| Project folder | Brief, plan, decisions, memory index, run folders, archive, all Markdown |
+| Event log and viewer | One line per call and per check; a local page to read them |
+| Evals | Cases, scripted graders, a measured AI judge, removal tests |
+| Commands | Built: init, run, status, approve, deny, answer, comment, stop. Not built: setup, brief, view, feedback, doctor |
+
+The program is built; its parts, what each may use and where each change goes are in [program-map.md](program-map.md), and what was tested is in [program-tests.md](program-tests.md).
+
+**Why Python for the program.** It runs on macOS, Linux and Windows and keeps the loop outside any one harness. The cost is one prerequisite, which setup checks.
+
+**Why the PM agent is called fresh at each decision.** When a role is dispatched inside another agent's call, Claude Code reports no token count for that role, so cost per role would become a guess. A session that runs for hours is also compacted and loses rules. The cost of this choice: the PM agent reacts between calls, not in the middle of a role's work. A role can ask another role or stop early, so a step does not have to run to its end on a wrong path.
+
+## Roles and skills
+
+**Choosing between a role and a skill.** A method is a skill. An agent exists only where the work needs its own context, such as reading many sources, or must be independent of the author, such as checking someone else's work.
+
+**Core roles**
+
+- **PM agent:** breaks the goal into stories and deliverables with acceptance criteria, accepts each against its goal, and decides what comes next. Before anything is built it names the two or three things the product fails on if they are wrong and has each checked by the cheapest means. It does not route fixes and never tells a role how to fix something or to skip a check.
+- **Researcher:** does desk research in its own context, on the web and in the user's material, and writes what it finds as labelled records. It saves a copy of every page it quotes, so a script checks each quote word for word. It reads pages nobody controls, so it has no shell, writes only to its notes, and treats nothing it reads as an instruction.
+- **Designer:** explores options for what the user of the product goes through and produces the design. When the brief names a design system it reads that system's own documents and uses its components as they are; otherwise it designs the team's own look.
+- **Builder:** builds one story with its tests, and chooses the technology when asked.
+- **QA:** owns the checks. For a build it tests the result as a user of the product would, in the environment that user has, such as a browser at their screen size or a phone. That includes usability: where a person would get stuck. It also reviews a design before it is built, and for discovery it checks each record against its source. It never checks its own work.
+
+**Specialists.** The list of roles is not fixed. The PM agent brings in a specialist when a step needs knowledge the core roles lack. It takes one from the library (`roles/specialists/`) or defines one on the spot: its name, what it knows and looks for, and what it may touch (advise, check or build). The library holds four: the architect, which owns the structure of the product; the reviewer, which reads a change for faults a test would not catch; security, which looks for ways the product could be misused or leak what it holds; and data, which owns how the product stores what it keeps.
+
+## How the roles work together
+
+Most stories and deliverables are made by one role alone, which hands over files. Five things connect the roles when the work calls for it.
+
+- **A group step.** For a choice where being wrong is expensive and more than one area of knowledge bears on it, the PM agent puts several roles on one question. In round 1 each writes its view alone, in its own copy of the files, so no view is shaped by another. In round 2 each reads the others and responds. Then the PM agent decides, says which view it followed, and records what it overruled. Every round is a separate recorded call.
+- **Asking during a step.** A step can name roles its worker may ask. The worker asks one question through a tool and continues with the answer. The program makes that call separately and read-only, and records its cost. The role that is asked cannot ask in turn.
+- **Work that comes back.** A checker's findings go to the maker, not to the PM agent, and the result is checked again. The checker may ask the maker a question.
+- **Stopping early.** A role stops and hands back when finishing the step as written would be waste and the decision is not its own: the scope, a decision of the user, the design, or the structure other steps rely on. Its work is kept, and the PM agent replans.
+- **One writer during a build.** Specialists advise and check. Only one role changes a set of files at a time.
+
+Each was tested once with real calls; see [role-tests.md](role-tests.md).
+
+**Skills shipped with the team**
+
+- **Discovery:** framing the problem, listing and ranking assumptions, designing a test with its success signal written first, preparing an interview guide, ranking options, recording evidence with a label and a source, and checking someone else's evidence.
+- **Other kinds of work:** building the brief with the user, the product definition, the design bar, the usability walk, checking a build as a user, and the final report.
+- **Who chooses them.** A role always loads the skills its kind of work needs. The PM agent sees the whole list and can attach any skill to a story or deliverable, so a brief that asks only for discovery is planned as deliverables with these methods and builds nothing.
+- Skills follow the open Agent Skills format, so they move to another harness unchanged, and the user can call one directly in their client.
+
+**What discovery can and cannot do.** The team researches public sources, analyses material the user puts in the project, and prepares tests and interview guides. It cannot talk to real users. A guess by an agent is recorded as an assumption and never becomes evidence without a check.
+
+**How a quote is checked.** A role saves a page with a tool that keeps its words as a file of the project and remembers a fingerprint of it. A record names the page's address and the saved copy. A script then checks that the copy is the one the tool saved, unchanged, from that address, and that the quote is in it word for word. The role that checks the evidence no longer hunts for the words; it judges whether they support the claim, and opens a sample of the pages itself. A page the tool cannot save is recorded without a copy, is reported as not checked, and nothing may lean on it alone.
+
+## Checks and hooks, before and after
+
+Three layers, so no single one has to be perfect.
+
+1. **Before a step (program):** inputs exist, the workspace is clean, and an approval is on file where one is needed.
+2. **During a step (hooks inside the call):** block any action that leaves the machine or changes a protected file (the brief, the checks, the team's own rules). Refuse to end the call while a required output is missing.
+3. **After a step (program):** run the step's scripts, such as build, tests, lint, the app starts, screenshots exist. Then QA or the judge rules only on what a script cannot. The program writes "done"; an agent never does.
+
+**Which checks a step gets.** The PM agent chooses them from the scope of the brief and of the step. A check is for something the work asks for: a brief that ends in a design gets no response-time test, because nothing in it runs. Two guards keep that judgment honest:
+
+- **A floor per kind of output,** added by the program. Findings: every record has a label and a source that can be checked, and someone other than the author checked them. A design: every acceptance criterion maps to a screen and a state. A build: it starts from one command, its tests pass, none was removed or skipped, and a check was done as a user. The floor never includes a quality the brief did not ask for.
+- **A check that was set is removed only by a waiver.** Not choosing a check at the start is planning. Dropping one after it fails is a decision the user sees.
+
+The technology is not fixed, so the check commands are project data. Choosing the technology is its own step, made with reasons before the first build step. That step records how to build, test and run the product, and a script confirms those commands work before any build step starts.
+
+The builder cannot edit the checks; QA owns them. A hook stops any role from changing or skipping a check unless a waiver for it is on file.
+
+**What is built.** The layer after a step, and the commit before it.
+
+- **Which files a step changed** comes from git, not from what the role reports. A file the role may not change is put back and the step fails: the brief and the settings for every role, the checks for a builder, and the product for a role that only writes notes or checks. A new file such a role left outside its own area is removed, so a check leaves the product as it found it.
+- **The floor** runs by kind of output. Findings: every record is in the agreed format and every quote from a file is in that file. A design: every acceptance criterion id from its inputs appears in it. A technology or build step: the check command exits with 0 and no test file from the last passing build is gone. A check step: it gave a verdict.
+- **What must hold before the work is called done:** every story and deliverable passed its checker and was accepted by the PM agent, or is parked or dropped with a reason. The checker gives a result for every acceptance criterion: passed, failed or not checked. A pass with a failed criterion does not count as a pass.
+- **A waiver names a check by its id:** a failed check of the program, the checker itself, or a failing verdict. The program rejects any other.
+- **Check commands run in isolation:** writes only in the project, no outside network, a local server allowed.
+
+The hooks inside a call are not built. Until they are, a forbidden change is caught after the call and undone, not blocked while it happens.
+
+## Isolation and approvals
+
+- **Default:** shell writes limited to the project folder, network limited to a list of hosts, and Claude Code's auto mode, where a second model reviews each action.
+- **What the team may reach while it works** is settled in the brief conversation and kept in the project's settings. *Reading the web:* the researcher, the designer, the builder and the check of evidence may search and read public pages, unless the user turns it off. *Sites to download and install from:* a role's shell reaches only the hosts the user approved, such as a package registry or a design system's files; with none approved it reaches none. *The browser* opens only the project's own pages and pages served on the machine.
+- **The page-saving tool only reads:** one request for a public page, nothing of the project sent, and no address on this machine or a private network, also after a redirect.
+- **What is isolated:** the role calls. The program itself runs outside the sandbox, because a program started inside one cannot reach the model. If the user's own session is sandboxed, the start command is excluded from it or run from a terminal, and setup checks which applies.
+- **Leaving the machine:** a push, a publish, a deploy or a write to an outside tool goes to the outbox. The program acts on it only after the user approves, and the rest of the run continues meanwhile.
+- **When the user is needed:** to approve the plan at the start, and to clear the queues whenever they return.
+- **Limits:** the sandbox guards against accidents and is not a security guarantee. On Windows it needs WSL2. A role that reads the web and has a shell is the riskiest combination: a page could try to instruct it. The roles are told that a page is data, the shell reaches only approved sites, and writes stay in the project; a check on outgoing addresses belongs to the hooks, which are not built.
+- **Built so far:** role calls run in the sandbox with a fixed list of tools and no permission questions. The program runs check commands in its own isolation, tested on macOS; the Linux version is written and untested, and where no tool exists the command runs without isolation and the result says so. The outbox records each item and the user's approval; carrying out an approved item is not built.
+
+## Observability
+
+- **Event log:** one line per call (run, step, role, model, effort, tokens by type, cost as the harness reports it, duration, result, rework round, overrun cause) and one per check.
+- **Prompts and outputs:** stored per call in the run folder, on the machine only.
+- **Viewer:** a local page showing the run's timeline, tokens and cost by role and step, the PM agent's decisions with their reasons, check results, rework loops, any call's prompt and output, and a comparison between runs.
+- **Integrity:** a run fails its closing check if any call has no usage line.
+- **Later export:** field names follow the OpenTelemetry names for model calls.
+- **Built so far:** the event log, with one line per call, per question to another role, per check, per step, per decision and per run; the prompt and result of every call in its own folder; and `status`, which shows tokens, cost and time by role. The viewer is not built.
+
+## Evals
+
+- **Scripted graders** first: a file exists, a command passes, a pattern matches.
+- **AI judge** with a written rubric per kind of output, on a different model from the author where the plan has one.
+- **Measuring the judge:** known faults planted in good outputs give its catch rate; clean outputs give its false-alarm rate.
+- **PM agent cases:** given a plan, a decisions log and a result, does the next decision follow from them, keep to the rules above, and avoid repeating or contradicting a logged decision?
+- **Discovery cases:** planted faults such as a claim its source does not support, an assumption presented as evidence, and a test with no success signal.
+- **Removal tests:** the same cases with one role taken out.
+- **When they run:** on a change to a role's instructions, the judge, or a default model. Never during a normal run. Each eval run reports its own cost.
+- **Tool:** Claude Code's built-in eval command, with cases kept in a neutral format and rendered into its layout. The command publishes its report unless told not to, so the team always runs it with publishing off.
+- **Feedback loop:** a `feedback` command records what the user found wrong after a run, and each entry becomes a candidate case.
+
+## Memory and context
+
+- A call receives its role's short rules, its objective, and pointers to the files it needs. It never receives the whole project.
+- One index file is the only project file always loaded. A check keeps it under a fixed size; each line points to a detail file.
+- At the end of a run a fold step moves the run's detail to its folder, updates decisions and open questions, and archives what was replaced. Checks confirm the index is under its size, every pointer resolves and no decision was dropped.
+- The decisions log passed to the PM agent is folded the same way, and a note to self has a length limit, because the log is resent at every decision.
+- The viewer charts the tokens loaded at the start of each call across runs, so growth is visible.
+- Each role carries only the tools it needs and no connectors by default.
+
+## Models
+
+- The configuration holds a model and an effort level per role. Instructions and code never name a model.
+- **The PM agent's default is Opus 5.5 at high effort.** An agent that plans and decides handles the complex part of the work, so it gets the best model available at high effort. The user can change it.
+- A role that plans or decides starts from the PM agent's default. The other roles' defaults are set from eval results.
+- Setup asks which plan the user has and proposes defaults for it.
+- Cost comes from what the harness reports, not from a price table in the code.
+
+## First-time journey
+
+Everything happens in the client the user already works in. Each step is a command typed there.
+
+1. **Install** from GitHub with one command, as a Claude Code plugin.
+2. **Setup:** checks the machine, asks about five questions, writes the configuration, and runs a one-minute smoke test with the cheapest model. The smoke test exercises a real decision, a role step, a check, a blocked action, an approval and the viewer. It ends with what works and what does not on this machine.
+3. **Brief:** a short conversation that produces the one-page brief, written as objectives from the user's view.
+4. **Start:** the PM agent writes the plan, the user approves it, and the run starts in the background. The user can close the client. Once the plan names a technology, a script checks that the machine has the tools it needs. A missing tool becomes a question for the user, and work that does not need it continues.
+5. **Come back:** `status` shows where the run is and what waits in the queues. `approve` and `answer` clear them.
+6. **After:** final report, viewer, and `feedback` for what the user found.
+
+Every failure message says what happened, why, and the next command. `doctor` repeats the machine checks at any time.
+
+**Built so far.** Steps 3, 4 and 5, typed as `python3 -m product_team <command>` in the project folder: `init` makes the team folder; `brief` builds the brief in a conversation, one turn per command; `run` produces the plan and stops for approval; `approve plan` and `run --background` start the work; `status`, `answer`, `approve`, `deny` and `comment` are for coming back; `stop` ends the run after the step it is on. Install as a plugin, setup and the short command names are not built.
+
+## Build order
+
+| Phase | What | Status |
+| --- | --- | --- |
+| 0 | Test what the design rests on | Done |
+| 1 | Program core: the decision loop, living plan, checks, queues, event log, resume. Tested with a stand-in harness that makes no model calls | Done on macOS: 112 tests pass. Not run on Linux or Windows. See [program-tests.md](program-tests.md) |
+| 2 | Claude Code adapter, the five core roles, specialists, the discovery skills and the tool server, with the check that keeps the shared part neutral | Written: five roles, four specialists and thirteen skills. Each role and specialist was tested once with a real call; group steps, asking, stopping early and the browser tool once each, see [role-tests.md](role-tests.md). Built: the adapter, the tool server (asking another role, a browser that clicks and types, saving a copy of a web page), and the neutrality check. Three real runs are done |
+| 3 | Isolation, hooks and the outbox | Partly: role calls run in the sandbox, check commands run isolated, and the outbox records and asks. Hooks inside a call and carrying out an approved item are not built |
+| 4 | Viewer and memory fold | Not started. The decisions log is already shortened for the PM agent |
+| 5 | Evals: cases, judge, planted faults, baselines, removal tests, default models | Not started |
+| 6 | Commands and documents; the smoke test | Partly: init, brief, run, status, approve, deny, answer, comment and stop work from a terminal. Setup, the plugin and the smoke test are not built |
+| 7 | First real run on a real brief | Not started. Three runs on small invented briefs are done |
+| 8 | Publish | Not started |
+
+## Limits known today
+
+- The design grew from one project's history. The first new project is the real test.
+- Work done under a recorded assumption may need redoing when the user's answer differs.
+- The PM agent has run three small invented briefs from start to finish. Group steps, asking and stopping early were each tested once with real roles, outside a run.
+- Research reaches only pages that answer a plain request. Sites that refuse programs, pages that need scripts to show their words, and PDFs are not saved, and the record says so.
+- A browser does not start inside the sandbox, so the program opens it from outside, through a tool. QA and the builder can click, type, read, take pictures and check what survives a close. Each walk says which browser it was. The tool cannot show a later day or change the browser's settings. It works on Chrome, on pages of the project or served on the machine. A phone app needs a simulator, which is not wired in.
+- A group step cost 2.5 times a single role on the one question tested, and reached the same choice with more of its open points settled. Whether it pays is for the evals to measure.
+- An architect, a group and a specialist each work as a mechanism. Nothing yet shows that any of them makes the result better: on a 60-line product a builder alone kept the structure clean in 3 of 3 runs. That needs a product built over several steps, which is work for the evals.
+- Not decided: whether every build needs a map of its structure and a structure check, and whether roles are later grouped by area of knowledge (technology, usability, business).
+- A Pro plan and a real Windows machine are untested.
+- The sandbox is not a security guarantee, and a phone build inside it is untested.
+- The wait at a usage limit is unproven until a real limit is hit.
+- Steps run one after another. Two builders at once need separate working copies, which is not built.
+- Every question from every role goes to the user's list. The three runs left 21, 10 and 6 items there.
+- Nothing matches the depth of the work to the size of the brief: on a one-page product, about a fifth of the cost built and checked the product.
+- A command that hangs inside a role's call holds the run until the call ends.
+- A forbidden change is undone after the call, not blocked during it.
+- The AI judge can be wrong. Planted faults measure this; they do not remove it.
+- Discovery is desk work, so its findings are only as strong as public sources and the material the user provides.

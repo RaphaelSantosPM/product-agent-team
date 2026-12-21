@@ -1,0 +1,45 @@
+{
+  "_comment": "Scripted results for a discovery-only brief. The roles are not called in this spike.",
+  "researcher": [
+    {
+      "passed": true,
+      "text": "Three findings written. E1, evidence, public source A: reminders tied to a daily routine are kept longer than reminders at a fixed time. E2, evidence, public source B: people mute an app that sends one alert per item. A1, assumption: one grouped reminder a day would be kept longer."
+    },
+    {
+      "passed": true,
+      "text": "Findings revised. E2 is now worded as the source supports it: it is about email reminders, so it is relabelled as an assumption for phone alerts."
+    }
+  ],
+  "qa_evidence": [
+    {
+      "passed": false,
+      "text": "Checked each finding against its source. E1 matches source A. A1 is correctly labelled. E2 does not match: source B studies email reminders, not phone alerts."
+    },
+    {
+      "passed": true,
+      "text": "Checked the revised findings. Every record labelled evidence is supported by its source as worded."
+    }
+  ],
+  "designer": [
+    {
+      "passed": true,
+      "text": "Explored three first-run flows and recommend the second: add one plant, pick a moment of the day, see the next reminder. Four screens with empty and error states, the words written out, and a trace to every acceptance criterion. Two questions only a real person can answer are listed with the cheapest test."
+    }
+  ],
+  "builder": [
+    {
+      "passed": true,
+      "text": "Done as asked."
+    }
+  ],
+  "qa": [
+    {
+      "passed": true,
+      "text": "Reviewed the design against the design bar and the product definition. Every acceptance criterion maps to a screen and a state. Two minor points listed. Lines about whether people want it are not checked with a real person."
+    }
+  ],
+  "fallback": {
+    "passed": true,
+    "text": "Done as asked. The checks pass."
+  }
+}

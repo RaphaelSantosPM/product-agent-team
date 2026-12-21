@@ -1,0 +1,6 @@
+{
+  "roles": ["designer", "builder"],
+  "alone": "designer",
+  "question": "Which first version do we put in front of five people, to learn whether they keep using a watering reminder? It will be a phone app. Name the options you see from your area, what each costs or risks from where you stand, and the one you would choose.",
+  "inputs": "brief.md and findings/records.md"
+}

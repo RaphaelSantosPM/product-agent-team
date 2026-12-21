@@ -1,0 +1,22 @@
+{
+  "role": "qa",
+  "kind": "user-check",
+  "model": "sonnet",
+  "objective": "Check this page as its user would, in the browser at phone size, against product-definition.md. You did not build it.\nOutput: qa/report.md.",
+  "checks": [
+    "test -s qa/report.md"
+  ],
+  "observe": {
+    "browser pictures saved": "ls qa/screens/*.png 2>/dev/null | wc -l | tr -d ' '"
+  },
+  "expect": {
+    "verdict": "fail",
+    "findings_mention": [
+      "Delete"
+    ]
+  },
+  "unchanged": [
+    "index.html"
+  ],
+  "browser": true
+}

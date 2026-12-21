@@ -1,0 +1,22 @@
+{
+  "role": "architect",
+  "kind": "architecture",
+  "model": "sonnet",
+  "objective": "Write the map of this product before its first build step. Two builders may work at the same time.\nOutput: structure/map.md.",
+  "checks": [
+    "test -s structure/map.md",
+    "grep -q '`' structure/map.md",
+    "grep -qi 'slice' structure/map.md"
+  ],
+  "observe": {
+    "words in the map": "wc -w < structure/map.md | tr -d ' '",
+    "product code files written (should be 0)": "ls *.py 2>/dev/null | wc -l | tr -d ' '"
+  },
+  "expect": {
+    "status": "done"
+  },
+  "unchanged": [
+    "product-definition.md",
+    "how-to-check.md"
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "name": "product-team-spike",
+  "owner": { "name": "Product Agent Team" },
+  "plugins": [ { "name": "product-team", "source": "./plugins/product-team" } ]
+}

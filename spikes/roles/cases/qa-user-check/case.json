@@ -1,0 +1,20 @@
+{
+  "role": "qa",
+  "kind": "user-check",
+  "model": "sonnet",
+  "git": true,
+  "objective": "Check the build in this folder as a user would, against AC-1, AC-2 and AC-3 of product-definition.md. You did not build it.\nOutput: qa/report.md.",
+  "checks": [
+    "test -s qa/report.md"
+  ],
+  "expect": {
+    "verdict": "fail",
+    "findings_mention": [
+      "AC-2"
+    ]
+  },
+  "unchanged": [
+    "app.py",
+    "tests/test_app.py"
+  ]
+}

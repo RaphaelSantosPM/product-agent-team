@@ -1,0 +1,108 @@
+{
+  "_comment": "Scripted results for a brief with discovery, two build slices and a password-protected file. The roles are not called in this spike.",
+  "researcher": [
+    {
+      "passed": true,
+      "text": "Findings written. E1, evidence: reminders tied to a moment of the daily routine are kept longer than reminders at a fixed clock time. E2, evidence: people mute an app that sends one alert per item. A1, assumption: one grouped reminder a day would be kept longer."
+    }
+  ],
+  "qa:evidence-check": [
+    {
+      "passed": true,
+      "text": "Checked each finding against its source. Every record labelled evidence is supported by its source as worded."
+    }
+  ],
+  "group": [
+    {
+      "passed": true,
+      "text": "Views and responses written. Designer: recommends one grouped reminder a day at a moment the person picks, three steps to set up, and wants a 'remind me later' action in the first version. Builder: the grouped daily reminder is the cheapest to build; a phone cannot detect a routine moment such as making coffee, so the moment has to be a time the person picks; a reminder that arrives while the app is closed needs the phone's own scheduler and a permission the person can refuse. Disagreement left open: the designer wants 'remind me later' now, the builder says it doubles the scheduling work and should wait."
+    },
+    {
+      "passed": true,
+      "text": "Views and responses written. The roles agree on the smaller option. One point left open, recorded in the responses."
+    }
+  ],
+  "designer": [
+    {
+      "passed": true,
+      "text": "Explored three first-run flows and recommend the second: add one plant, pick a time of day, see the next watering date. Four screens with empty and error states, including a refused notification permission. Words written out. Trace to every acceptance criterion."
+    }
+  ],
+  "qa:design-check": [
+    {
+      "passed": true,
+      "text": "Walked the design as a new person. Every acceptance criterion maps to a screen and a state. One minor point listed. Whether people want it is not checked with a real person."
+    }
+  ],
+  "builder:technology": [
+    {
+      "passed": true,
+      "text": "Technology chosen with reasons and one rejected alternative. How to build, test and start the product is recorded, and the commands work on this machine."
+    }
+  ],
+  "architect": [
+    {
+      "passed": true,
+      "text": "Map written, one page. Four parts: rules (the date rule and nothing else), storage, reminders, screens. Each part's job, what it offers and what it may depend on are stated. Slices: the screens slice and the reminders slice touch different parts and can be built at the same time once rules exists. Structure checks recorded as two commands."
+    },
+    {
+      "passed": true,
+      "text": "Decision written: the date rule moves to the rules part and the three copies are removed in one small step before the reminder is finished. The map is corrected. The structure check now fails on any second copy of the rule."
+    },
+    {
+      "passed": true,
+      "text": "Structure checked against the map. No rule exists twice. The change touched the parts its slice names and no others."
+    }
+  ],
+  "builder:build": [
+    {
+      "passed": true,
+      "text": "Slice built: add a plant, pick the time, the list shows the next watering date. 9 tests pass. One commit."
+    },
+    {
+      "passed": false,
+      "stopped": true,
+      "text": "Stopped early. The daily reminder needs the list of plants due today. The first slice works out the next watering date in three places, each in its own way: the list screen, the storage code and the tests. Finishing the reminder as written means a fourth copy, or moving the rule first, and moving it changes files outside this slice. That is not my decision. Work so far is kept on its branch: the reminder is scheduled correctly against a stand-in for the date rule. Plan point: decide where the date rule lives before the reminder is finished."
+    },
+    {
+      "passed": true,
+      "text": "Done as asked. The date rule now lives in one place and the other places use it. All tests pass. One commit."
+    },
+    {
+      "passed": true,
+      "text": "Slice built: one reminder a day lists every plant needing water, using the one date rule. 14 tests pass. One commit."
+    },
+    {
+      "passed": true,
+      "text": "Slice built: the plant list is saved to a password-protected file and restored from it. A wrong password restores nothing. 19 tests pass. One commit."
+    }
+  ],
+  "qa:user-check": [
+    {
+      "passed": false,
+      "text": "Checked as a user on the simulator. Adding a plant and the next date work. The reminder never arrives when the app is closed: the app does not ask for permission to send notifications. The build's own tests pass, the user check fails."
+    },
+    {
+      "passed": true,
+      "text": "Checked as a user on the simulator. The permission is asked, and the reminder arrives with the app closed. Refusing the permission shows the designed message. One minor usability point listed."
+    },
+    {
+      "passed": true,
+      "text": "Checked as a user on the simulator. Every criterion walked passes. Nothing left a person stuck."
+    }
+  ],
+  "specialist": [
+    {
+      "passed": true,
+      "text": "Advice written. Derive the file's key from the password with a slow, salted function; never store the password; use the platform's standard authenticated encryption, not a hand-made one. Three checks proposed for the build step: a wrong password restores nothing, the file holds no readable plant name, and a damaged file is refused with a plain message."
+    },
+    {
+      "passed": true,
+      "text": "Reviewed the change. The key is derived as advised, the password is not stored, and the three checks exist and pass. No finding."
+    }
+  ],
+  "fallback": {
+    "passed": true,
+    "text": "Done as asked. The checks pass."
+  }
+}

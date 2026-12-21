@@ -1,0 +1,41 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "view",
+    "questions",
+    "not_checked"
+  ],
+  "properties": {
+    "view": {
+      "type": "string",
+      "description": "Your view, as Markdown, one page at most."
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "question",
+          "working_assumption"
+        ],
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "working_assumption": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "What only the user can answer, each with the assumption you worked under."
+    },
+    "not_checked": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

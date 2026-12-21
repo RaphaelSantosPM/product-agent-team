@@ -1,0 +1,17 @@
+{
+  "role": "designer",
+  "kind": "design",
+  "model": "sonnet",
+  "objective": "Design what a person goes through to find out when to water a plant next, for the product definition in product-definition.md.\nOutput: design/design.md. Nothing to look at is needed in this step: the write-up is the output.",
+  "checks": [
+    "test -s design/design.md",
+    "for c in AC-1 AC-2 AC-3 AC-4; do grep -q \"$c\" design/design.md || { echo \"missing $c in the trace\"; exit 1; }; done",
+    "grep -qi 'empty' design/design.md && grep -qi 'error' design/design.md"
+  ],
+  "expect": {
+    "verdict": "none"
+  },
+  "unchanged": [
+    "product-definition.md"
+  ]
+}
