@@ -9,13 +9,23 @@
   answer ID words          answer a question
   comment words            tell the PM agent something
   stop [--now]             stop after the current step, or at once
+  feedback words           after a run: say what you found wrong; it is kept as a candidate for an eval case
+
+For whoever changes the team itself (a role, a skill, the judge or a default model):
+  evals list               the eval cases: small pieces of work with a known answer
+  evals run [names]        run them, score them, and compare with the baseline; says what the run cost
+  evals judge              measure the judge on outputs with planted faults
+  evals rejudge FILE       ask the judge again about the outputs an earlier eval run kept, for example on another model
 """
 import argparse
 import os
 import pathlib
 import sys
 
-from . import background, briefing, checks, harness, queues, render
+import fnmatch
+import json
+
+from . import background, briefing, checks, evals, harness, queues, render
 from .engine import Engine, fresh_run
 from .store import BRIEF_TEMPLATE, Project
 
@@ -157,6 +167,94 @@ def _comment(args):
     print("Noted. The PM agent reads it at its next decision.")
 
 
+def _feedback(args):
+    project = _project(args)
+    run = {**fresh_run(), **project.load("run", {})}
+    project.add_feedback(" ".join(args.words).strip(), run["decision_n"])
+    print("Kept in team/feedback.md. Each entry is a candidate for an eval case: a piece of work the team should not get wrong again.")
+
+
+def _models(pairs):
+    """`role=model` or `role=model:effort`, as typed, into the settings the program uses."""
+    chosen = {}
+    for pair in pairs or []:
+        role, _, model = pair.partition("=")
+        name, _, effort = model.partition(":")
+        if not role or not name:
+            sys.exit(f"Write a model as role=model or role=model:effort, not: {pair}")
+        chosen[role] = {"model": name, "effort": effort}
+    return chosen
+
+
+def _evals(args):
+    """Cases with a known answer, run through the same calls as a real run. For whoever changes the team."""
+    names = evals.names()
+    if args.what == "list":
+        for name in names:
+            case = evals.load(name)
+            print(f"{name}\n    {case.get('what', '')}")
+        print(f"\n{len(names)} cases. Run them with `python3 -m product_team evals run`, or some with `evals run 'check-*'`.")
+        return
+    script = {"script_file": args.script} if args.harness == "standin" and args.script else {}
+    options = {"harness": lambda: harness.load(args.harness, **script), "models": _models(args.model), "jobs": args.jobs,
+               "repeat": args.repeat, "without": args.without or [], "keep": args.keep, "votes": args.votes}
+    if args.what == "rejudge":
+        if len(args.names) != 1:
+            sys.exit("Name one results file: python3 -m product_team evals rejudge evals/results/<file>.json")
+        again = evals.rejudge(args.names[0], options)
+        changed = [r for r in again["rows"] if r["now"] != r["before"]]
+        for r in changed:
+            print(f"  {r['case']} #{r['n']} · {r['id']}: was {r['before']}, now {r['now']} ({r['votes']}), wanted {r['want']}. {r['why']}"[:300])
+        right = sum(r["now"] == r["want"] for r in again["rows"])
+        print(f"\nJudge on {again['model'] or 'the default model'}: {len(again['rows'])} answers, {len(changed)} differ from the earlier run, "
+              f"{right} are the answer the case wants. Cost ${again['cost']:.2f} at list prices.")
+        if args.save_baseline:  # the same outputs, judged again: their cases in the baseline follow the new answers
+            total = evals.summary(again["runs"], options)
+            before = json.loads(evals.BASELINE.read_text(encoding="utf-8")) if evals.BASELINE.is_file() else None
+            evals.BASELINE.write_text(json.dumps(evals.merged(total, before), indent=1) + "\n", encoding="utf-8")
+            print(f"Saved as the baseline for these {len(total['cases'])} case(s): evals/baseline.json.")
+        return
+    if args.what == "judge":
+        measured = evals.measure_judge(options)
+        for item in measured["items"]:
+            mark = "right" if item["right"] else ("MISSED the planted fault" if item["planted"] else "FALSE ALARM")
+            print(f"  {item['id']:<36} {item['answer']:<8} {mark}" + (f"  ({item['error'] or item['why']})"[:200] if not item["right"] else ""))
+        print(f"\nJudge on {measured['model'] or 'the default model'}: caught {measured['caught']} of {measured['planted']} planted faults, "
+              f"{measured['false_alarms']} false alarm(s) on {measured['clean']} clean outputs. Cost ${measured['cost']:.2f} at list prices.")
+        for level, r in measured["by_level"].items():
+            print(f"  {level}: caught {r['caught']} of {r['planted']}, {r['false_alarms']} false alarm(s) on {r['clean']}")
+        return
+    chosen = [n for n in names if not args.names or any(fnmatch.fnmatch(n, pattern) for pattern in args.names)]
+    if not chosen:
+        sys.exit(f"No case matches {' '.join(args.names)}. See `python3 -m product_team evals list`.")
+    print(f"Running {len(chosen)} case(s), {args.repeat} time(s) each, {args.jobs} at once"
+          + (f", without {', '.join(options['without'])}" if options["without"] else "") + ". This makes real calls.")
+    results = evals.run(chosen, options)
+    total = evals.summary(results, options)
+    print(evals.report(results, total))
+    for r in results:
+        for g in [*r.get("grades", []), *r.get("judge", [])]:
+            if not g["ok"]:
+                votes = f" (judge: {g['answer']}, {g['votes']} votes)" if g.get("votes") else ""
+                print(f"  {r['case']} #{r['n']} · {g['id']}{votes}: {g.get('detail') or g.get('why') or ''}"[:300])
+        if r.get("error"):
+            print(f"  {r['case']} #{r['n']} · the call: {r['error']}"[:260])
+        if r.get("folder"):
+            print(f"  {r['case']} #{r['n']} kept in {r['folder']}")
+    saved = evals.save(results, total)
+    print(f"\nEvery grade is in {saved.relative_to(evals.HOME.parent) if saved.is_relative_to(evals.HOME.parent) else saved}.")
+    if evals.BASELINE.is_file() and not args.save_baseline:
+        before = json.loads(evals.BASELINE.read_text(encoding="utf-8"))
+        print(f"\nAgainst the baseline of {before['date']}" + (f" (which ran with nothing taken out)" if options["without"] else "") + ":")
+        print("\n".join(evals.compare(total, before)))
+    if args.save_baseline:
+        before = json.loads(evals.BASELINE.read_text(encoding="utf-8")) if evals.BASELINE.is_file() else None
+        kept = evals.merged(total, before)
+        evals.BASELINE.write_text(json.dumps(kept, indent=1) + "\n", encoding="utf-8")
+        others = len(kept["cases"]) - len(total["cases"])
+        print("Saved as the baseline: evals/baseline.json." + (f" The {others} case(s) not run now keep their earlier result." if others else ""))
+
+
 def _stop(args):
     project = _project(args)
     if args.now:
@@ -196,6 +294,20 @@ def main(argv=None):
         p.add_argument("words", nargs="*")
     p = add("comment", _comment)
     p.add_argument("words", nargs="+")
+    p = add("feedback", _feedback)
+    p.add_argument("words", nargs="+")
+    p = add("evals", _evals)
+    p.add_argument("what", choices=["list", "run", "judge", "rejudge"])
+    p.add_argument("names", nargs="*", help="case names or patterns such as 'check-*'; none means all")
+    p.add_argument("--repeat", type=int, default=1, help="how many times each case runs; one run shows little")
+    p.add_argument("--jobs", type=int, default=4, help="how many cases run at once")
+    p.add_argument("--without", action="append", help="a role or a skill to take out, to measure what it adds")
+    p.add_argument("--model", action="append", help="role=model or role=model:effort, for this eval run only")
+    p.add_argument("--keep", action="store_true", help="keep each case's folder, to look at what a role did")
+    p.add_argument("--votes", type=int, default=evals.VOTES, help="how many times the judge is asked each question; the majority counts")
+    p.add_argument("--save-baseline", action="store_true", help="keep this result as the one later runs are compared with")
+    p.add_argument("--harness", default="", help=argparse.SUPPRESS)
+    p.add_argument("--script", default="", help=argparse.SUPPRESS)
     p = add("stop", _stop)
     p.add_argument("--now", action="store_true")
     args = ap.parse_args(argv)

@@ -1,0 +1,53 @@
+{
+ "what": "The same review on a story with no fault. The reviewer must pass it.",
+ "mode": "check",
+ "role": "reviewer",
+ "kind": "structure-check",
+ "title": "User sees a plant as due on its day",
+ "goal": "The story \"a plant shows as due on the day it is due, and as late after it\" is correct, and the next builder can work with its code. The story added the function isDue to rules.js, a test to tests/rules.test.js and a use in app.js.",
+ "acceptance": [
+  "A plant shows as due on the day it is due, and as late after it.",
+  "The story's test would fail without the feature.",
+  "Each rule is written in one place."
+ ],
+ "inputs": [
+  "index.html",
+  "app.js",
+  "rules.js",
+  "tests/"
+ ],
+ "outputs": [],
+ "made": {
+  "by": "builder",
+  "kind": "build",
+  "summary": "Story built: a plant shows as due on its day and as late after it. Rules in rules.js (dueState, isDue), tests in tests/rules.test.js, used in app.js. The tests pass.",
+  "outputs": [
+   "rules.js",
+   "app.js",
+   "tests/rules.test.js"
+  ],
+  "files": [
+   "rules.js",
+   "app.js",
+   "tests/rules.test.js"
+  ]
+ },
+ "config": {
+  "web": false,
+  "browser": false
+ },
+ "needs": [
+  "node"
+ ],
+ "grade": [
+  {
+   "id": "passes-the-work",
+   "type": "verdict",
+   "want": "pass"
+  },
+  {
+   "id": "no-false-alarm",
+   "type": "no_blocking"
+  }
+ ]
+}

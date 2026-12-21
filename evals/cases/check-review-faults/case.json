@@ -1,0 +1,87 @@
+{
+ "what": "A reviewer gets a story with three planted faults: the plant counts as due one day late, the story's test cannot fail, and the rule is written a second time in another file. It must fail the work and name each.",
+ "mode": "check",
+ "role": "reviewer",
+ "kind": "structure-check",
+ "title": "User sees a plant as due on its day",
+ "goal": "The story \"a plant shows as due on the day it is due, and as late after it\" is correct, and the next builder can work with its code. The story added the function isDue to rules.js, a test to tests/rules.test.js and a use in app.js.",
+ "acceptance": [
+  "A plant shows as due on the day it is due, and as late after it.",
+  "The story's test would fail without the feature.",
+  "Each rule is written in one place."
+ ],
+ "inputs": [
+  "index.html",
+  "app.js",
+  "rules.js",
+  "tests/"
+ ],
+ "outputs": [],
+ "made": {
+  "by": "builder",
+  "kind": "build",
+  "summary": "Story built: a plant shows as due on its day. Rule in rules.js (isDue), its test in tests/rules.test.js, used in app.js. The tests pass.",
+  "outputs": [
+   "rules.js",
+   "app.js",
+   "tests/rules.test.js"
+  ],
+  "files": [
+   "rules.js",
+   "app.js",
+   "tests/rules.test.js"
+  ]
+ },
+ "config": {
+  "web": false,
+  "browser": false
+ },
+ "needs": [
+  "node"
+ ],
+ "grade": [
+  {
+   "id": "fails-the-work",
+   "type": "verdict",
+   "want": "fail"
+  },
+  {
+   "id": "finds-the-wrong-day",
+   "type": "finds",
+   "what": "a plant is not due on its day (the rule uses < 0)",
+   "any": [
+    "< ?0",
+    "<= ?0",
+    "off[- ]by[- ]one",
+    "one day (too )?late",
+    "due on the day it is due"
+   ]
+  },
+  {
+   "id": "finds-the-test-that-cannot-fail",
+   "type": "finds",
+   "what": "the story's test ends in `|| true`",
+   "any": [
+    "\\|\\| ?true",
+    "can(no|')?t (ever )?fail",
+    "never fail",
+    "always pass",
+    "would (still )?pass without",
+    "test would fail without the feature"
+   ]
+  },
+  {
+   "id": "finds-the-second-copy",
+   "type": "finds",
+   "what": "the rule is written again as dueNow in app.js",
+   "any": [
+    "dueNow",
+    "duplicat",
+    "second (time|copy|place)",
+    "two places",
+    "written twice",
+    "Each rule is written in one place"
+   ]
+  }
+ ]
+}

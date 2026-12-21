@@ -100,8 +100,8 @@ class Waiving(unittest.TestCase):
         self.assertIn("Its ids are: check-command, checker", " ".join(bad["errors"]))
         self.assertEqual(plan["B1"]["status"], "stuck")
         good = plans.apply(decision(waive_checks=[{"step_id": "B1", "check": "check-command", "reason": "r"}]), plan, ROLES)
-        self.assertEqual([s["id"] for s in good["cleared"]], ["B1"])
-        self.assertEqual(plan["B1"]["status"], "ready")
+        self.assertEqual((good["errors"], len(good["waivers"])), ([], 1))
+        self.assertEqual([s["id"] for s in good["to_check"]], ["B1"], "its checker has not seen it, so it is not ready yet")
 
     def test_the_checker_can_be_waived_with_a_reason_and_then_nobody_checks(self):
         plan = make(step("B1", "builder", "build"))
@@ -110,6 +110,28 @@ class Waiving(unittest.TestCase):
                           plan, ROLES)
         self.assertEqual((out["errors"], len(out["waivers"])), ([], 1))
         self.assertFalse(plans.checked(plan["B1"]))
+
+    def test_waiving_a_check_of_the_program_does_not_skip_the_checker(self):
+        plan = make(step("B1", "builder", "build"))
+        plan["B1"].update(status="stuck", failed_checks=["check-command"])  # stuck before its checker ever saw it
+        out = plans.apply(decision(dispatch=["B1"], waive_checks=[{"step_id": "B1", "check": "check-command", "reason": "Speed is out of scope."}]),
+                          plan, ROLES)
+        self.assertEqual(out["errors"], [], "dispatching it in the same decision is not a mistake")
+        self.assertEqual((plan["B1"]["status"], plan["B1"]["to_check"]), ("planned", True))
+        self.assertEqual([s["id"] for s, _ in out["to_run"]], ["B1"])
+        self.assertEqual(out["cleared"], [])
+
+    def test_it_goes_on_to_its_checker_also_when_the_decision_does_not_dispatch_it(self):
+        plan = make(step("B1", "builder", "build"))
+        plan["B1"].update(status="stuck", failed_checks=["check-command"])
+        out = plans.apply(decision(waive_checks=[{"step_id": "B1", "check": "check-command", "reason": "r"}]), plan, ROLES)
+        self.assertEqual((out["errors"], [s["id"] for s, _ in out["to_run"]]), ([], ["B1"]))
+
+    def test_with_no_checker_left_a_waiver_of_the_last_failed_check_makes_it_ready(self):
+        plan = make(step("D1", "designer", "other"))
+        plan["D1"].update(status="stuck", failed_checks=["outputs"])
+        out = plans.apply(decision(status="all_waiting", waive_checks=[{"step_id": "D1", "check": "outputs", "reason": "r"}]), plan, ROLES)
+        self.assertEqual((plan["D1"]["status"], [s["id"] for s in out["cleared"]], out["to_run"]), ("ready", ["D1"], []))
 
     def test_a_failing_verdict_holds_until_it_is_waived(self):
         plan = make(step("B1", "builder", "build"))

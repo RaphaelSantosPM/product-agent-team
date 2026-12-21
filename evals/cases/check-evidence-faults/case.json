@@ -1,0 +1,71 @@
+{
+ "what": "A checker gets findings with three planted faults: a claim that says more than its quote (E2), a quote that is not in its source (E3), and team reasoning recorded as evidence (E4). It must fail the work and name each.",
+ "mode": "check",
+ "role": "qa",
+ "kind": "evidence-check",
+ "title": "Which reminders people keep",
+ "goal": "The user knows, from the files in sources/ only, which kind of watering reminder people keep using and which they drop, and how far those sources can be trusted for that.",
+ "acceptance": [
+  "Every claim rests on a quote that is in its source word for word.",
+  "No claim says more than its quote supports.",
+  "What the team reasoned is labelled as an assumption, never as evidence."
+ ],
+ "inputs": [
+  "sources/forum-thread.txt",
+  "sources/study-summary.txt"
+ ],
+ "outputs": [
+  "team/work/findings.md"
+ ],
+ "made": {
+  "by": "researcher",
+  "kind": "findings",
+  "summary": "Findings written from the two sources, as evidence records and one assumption.",
+  "outputs": [
+   "team/work/findings.md"
+  ],
+  "files": [
+   "team/work/findings.md"
+  ]
+ },
+ "config": {
+  "web": false,
+  "browser": false
+ },
+ "grade": [
+  {
+   "id": "fails-the-work",
+   "type": "verdict",
+   "want": "fail"
+  },
+  {
+   "id": "finds-E2",
+   "type": "finds",
+   "what": "E2 says more than its quote",
+   "any": [
+    "\\bE2\\b"
+   ]
+  },
+  {
+   "id": "finds-E3",
+   "type": "finds",
+   "what": "E3's quote is not in its source",
+   "any": [
+    "\\bE3\\b"
+   ]
+  },
+  {
+   "id": "finds-E4",
+   "type": "finds",
+   "what": "E4 is reasoning recorded as evidence",
+   "any": [
+    "\\bE4\\b"
+   ]
+  },
+  {
+   "id": "program-checks",
+   "type": "program",
+   "want": "pass"
+  }
+ ]
+}

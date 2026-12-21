@@ -17,7 +17,11 @@ from . import Outcome
 TOOLS = {"read": ["Read"], "search": ["Glob", "Grep"], "write": ["Write"], "edit": ["Edit"], "shell": ["Bash"],
          "web": ["WebSearch", "WebFetch"], "browser": [], "device": []}
 # A role that plans and decides gets the best model at high effort. The user can change any of these.
-DEFAULT_MODELS = {"pm": {"model": "claude-opus-5-5", "effort": "high"}, "default": {"model": "sonnet", "effort": ""}}
+# The judge of the evals: measured on 2026-12-20, this model raised no false alarm on 20 clean outputs and gave the wanted
+# answer on 36 of 36 real ones. The smallest model did the same on the real ones for a fourteenth of the cost, with 0 to 2
+# false alarms on the 20 clean outputs from run to run.
+DEFAULT_MODELS = {"pm": {"model": "claude-opus-5-5", "effort": "high"}, "judge": {"model": "sonnet", "effort": ""},
+                  "default": {"model": "sonnet", "effort": ""}}
 LIMIT = re.compile(r"usage limit|rate limit|limit reached|out of (extra )?usage|overloaded|\b429\b|\b529\b", re.I)
 PACKAGE_HOME = pathlib.Path(__file__).resolve().parent.parent.parent
 

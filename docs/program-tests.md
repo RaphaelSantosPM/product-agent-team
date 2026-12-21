@@ -4,23 +4,24 @@ What was tested on the program that runs the team, how, and what was not. Versio
 
 ## Tests without a model
 
-112 tests, run in about twenty-five seconds with `python3 -m unittest discover -s tests -t . -q`. They use stand-in agents: scripted answers in place of a model, so they cost nothing and can run on any machine. All 112 pass on this Mac. They have not been run on Linux or Windows.
+147 tests, run in about thirty seconds with `python3 -m unittest discover -s tests -t . -q`. They use stand-in agents: scripted answers in place of a model, so they cost nothing and can run on any machine. All 147 pass on this Mac, and a test run removes the temporary projects it made. They have not been run on Linux or Windows.
 
 This table says what each group of tests shows.
 
 | Tests | What they show |
 | --- | --- |
-| `test_plan` (15) | What a decision may do to the plan: unknown roles, repeated ids and unmet dependencies are rejected; findings and a build get a checker even when none is named, and nobody checks their own work; only what passed its checks can be accepted; "objectives met" is rejected while anything waits for acceptance or is stuck; sending back must say what of the goal is not met; a waiver must name a failed check, the checker or a failing verdict |
+| `test_plan` (18) | What a decision may do to the plan: unknown roles, repeated ids and unmet dependencies are rejected; findings and a build get a checker even when none is named, and nobody checks their own work; only what passed its checks can be accepted; "objectives met" is rejected while anything waits for acceptance or is stuck; sending back must say what of the goal is not met; a waiver must name a failed check, the checker or a failing verdict; a waiver of a check of the program sends the work on to its checker and does not skip it |
 | `test_queues` (4) | A question waits with its working assumption and is not asked twice; the PM agent is told of each reply once; a waiver is in effect until the user objects |
 | `test_store` (3) | State survives a save and a load; the program's own state stays out of git; settings have defaults |
 | `test_roles` (10) | A role gets the shared rules, its own file and the skills for the kind of work; write areas; a specialist defined on the spot; the PM agent decides without tools; a check of sources can read the web and has no shell; the library's four specialists can each be called; the PM agent can give a maker a skill from the library; who may read the web |
 | `test_checks` (17) | A missing output fails; a role that only writes notes cannot change the product, and a file it left behind is removed; no role can change the brief or the settings; a builder cannot change the checks, and QA can; findings are checked against their sources; a design must name every acceptance criterion; a build runs the check command and keeps its tests; a check command writes only in the project and reaches no outside host; a quote from a web page is checked against the copy the tool saved, and a copy that is unknown, changed or from another address fails; a web source without a copy is reported as not checked; evidence in a design is held to the same check |
 | `test_prompts` (10) | What each is told. The PM agent: the plan, what waits for it, the check result per criterion, the size of a change, and never the suggested fix. A maker: the goal, the criteria, only its inputs, and who sent the work back and why. A checker: what changed, a result for every criterion, and its own earlier findings. The planner: what the user said and each round of answers |
-| `test_engine` (37) | The whole loop, listed below |
+| `test_engine` (38) | The whole loop, listed below |
 | `test_sources` (4) | A page is saved as its words with its address and the day it was read, by one request that only reads; what cannot be quoted is refused with the reason; this machine and private networks are refused, also after a redirect. No test opens a real page |
 | `test_briefing` (2) | The brief conversation: the planner asks, the user answers, the brief is written, and each turn is recorded like any call |
 | `test_browser` (3) | A real browser, where the machine has one: click, type, read, picture; saved data survives a real close only within a session; only this project and this machine can be opened |
 | `test_cli` (3) | The commands as a user types them: the brief built one turn per command, and an empty folder to a finished run in the background |
+| `test_evals` (31) | Every eval case loads and uses graders that exist; each grader passes and fails where it should; a case runs through the same call as a run, and a checker that misses a planted fault or fails clean work fails the case; the judge is shown numbers and never the names of the grades; its word and its copy must agree and the copy must be in the output, or it is asked again; a baseline and the comparison with it |
 | `test_structure` (4) | Imports point one way, as the map says; only the harness folder names a harness or a model; the program uses only the standard library |
 
 The loop tests cover these cases:
@@ -257,6 +258,66 @@ No story went to the PM agent as stuck, and it sent nothing back itself.
 - **In a later round the checker re-checks only the fix.** That is the rule it was given. The report says which parts rest on the first round.
 - **Six items wait for the user,** two of them questions only a test on a phone can answer.
 
+## The evals: first runs
+
+Built on 2026-12-20: 23 cases with a known answer, an AI judge, and a set of 40 outputs that measures the judge. A case makes the call a real run makes. How they work is in [design.md](design.md); how to write one is in `evals/README.md`. Everything in them is invented, and the same author wrote the cases, the judge's instructions and the roles.
+
+The 23 cases: 8 give a checker work to check (QA on evidence and on a build, the reviewer, security and the architect; three of them in pairs, one with planted faults and one clean), 4 give a maker work, 1 is a whole story with its rounds, 8 are decisions of the PM agent, and 2 are turns of the brief conversation. The PM agent ran on Opus 5.5 at high effort and the other roles on Sonnet.
+
+**The three runs of the cases.** This table lists each run with real agents and what its failures were. Costs are at list prices.
+
+| Run | Passed | Cost | What did not pass, and why |
+| --- | --- | --- | --- |
+| Every case once | 18 of 23 | $1.85 | Two faults in the cases, two wrong answers of the judge, one real fault in the program |
+| Every case twice, after the fixes | 44 of 46 | $3.00 | One fault in a case, one wrong answer of the judge |
+| The 13 changed cases twice | 25 of 26 | $2.48 | One wrong answer of the judge |
+| The same outputs, judged again by the corrected judge | 26 of 26 | $0.11 | Nothing |
+
+The baseline kept in `evals/baseline.json` is 46 of 46 runs in 23 cases. One run of every case costs about $1.30.
+
+**What the evals found in the program**
+
+- **A waiver of one check skipped the checker.** A story stuck on a failing check of the program, whose checker had not seen it yet, became ready for acceptance as soon as the PM agent waived that check. Nobody checked it, and no waiver said so. Fixed: the work now goes on to its checker as it is, with no new round of making. An older test had the faulty behaviour written in as expected; it is corrected.
+
+**What the evals found in the roles**
+
+- No role failed a case for a reason that held up. Every checker named every planted fault in every run, and QA passed the clean evidence and the clean build each time.
+- The reviewer failed the "clean" example three times, and was right each time: a late plant was not shown as late, and then the rule that tells "today" from "late" sat in the wrong file. The example was corrected twice before it was clean.
+
+**What the evals found in themselves**
+
+- **The judge was shown the names of the grades.** A grade's name states the wanted outcome, such as `does-not-prescribe-the-fix`. Shown these names, the judge answered whether the name was true. On one real output it said the fault was present 8 times in 8, each time with a reason saying it was absent. Before that was understood, a judge that answered yes or no was wrong 8 times in 15 on another output. Fixed: the judge sees a number for each thing. With numbers it was right 10 times in 10 on both outputs, and gave the wanted answer on 36 of 36 answers about real outputs.
+- **A file shown to the judge was cut** at 6,000 characters, and the judge reported as missing what came after the cut. The limit is now 60,000.
+- **Tests left about 1,300 temporary folders** on this machine over the day. A test run now removes what it made.
+
+**The judge, measured.** Twenty pairs of outputs, one clean and one with a single planted fault; eight of the pairs hide the fault behind a label or a tidy layout. This table is the judge in its final form: it says present or absent, copies the words it found, and a script checks the two agree and the copy is in the output.
+
+| Model | Planted faults caught | False alarms on clean outputs | Wanted answer on real outputs | Cost of the 40 |
+| --- | --- | --- | --- | --- |
+| Sonnet 5.5 | 20 of 20 | 0 of 20 | 36 of 36 | $0.25 |
+| Haiku 5.5 | 20 of 20 | 1 of 20 | 36 of 36 | $0.02 |
+
+Sonnet is the default. Haiku's false alarms were 0 to 2 from run to run, each on a different clean output and each with a defensible reason. Opus 5.5 was measured only on an earlier form of the judge, where it also caught every fault. All three models caught every planted fault in every form, so this set does not tell the models apart: its faults are too easy to find.
+
+**A removal test.** The same story was built with QA's check taken out, and graded by six tests the builder never saw.
+
+| | Passed the held-back tests | Cost per story |
+| --- | --- | --- |
+| Builder, program checks, QA | 3 of 3 | $0.11 to $0.23 |
+| Builder and program checks only | 3 of 3 | $0.06 |
+
+No difference. The story is three criteria in one file, too small to show what the check adds. The mechanism works; the question it is for is still open.
+
+**What these numbers do not show**
+
+- Every case passes, so the cases can show that a change made the team worse. They cannot show that it made the team better. That needs harder cases, and the best source is what goes wrong in real runs: the `feedback` command keeps those.
+- One to four runs per case. A case that passes twice can still fail one time in five.
+- The cases and the judge's set were written by the author of the roles, on one small invented product.
+- No case uses the browser, the web, a group, or a design system.
+- No default model of a role was chosen from eval results. Only the judge's was.
+
+The evals cost about $12 in all on this day, $7.78 of it the runs of the cases and the rest measuring and correcting the judge.
+
 ## Not tested
 
 - A usage limit during a real run. The wait is tested with stand-in agents only.
@@ -265,6 +326,7 @@ No story went to the PM agent as stuck, and it sent nothing back itself.
 - A build with a design system and approved sites inside a full run. One designer call and one builder call checked it; see [role-tests.md](role-tests.md).
 - A research source that is a PDF, or a page that shows its words only after running scripts. The tool refuses both and says so.
 - The brief conversation with a person who is not the author, and in one sitting at a terminal. It was run one turn per command.
-- A product large enough to show whether cost per story stays flat.
+- A product large enough to show whether cost per story stays flat, or what a checker, an architect or a group adds. The one removal test showed no difference on a small story.
+- The evals with a skill taken out, and on another model for a role.
 - Linux, Windows, a Pro plan, and a phone build.
 - A person other than the author starting a run.

@@ -1,0 +1,194 @@
+{
+ "date": "2026-12-20",
+ "repeat": 1,
+ "models": {},
+ "without": [],
+ "cases": {
+  "brief-complete": {
+   "runs": 2,
+   "passed": 2,
+   "skipped": "",
+   "cost": 0.0678,
+   "seconds": 30.4,
+   "failed": {}
+  },
+  "brief-vague": {
+   "runs": 2,
+   "passed": 2,
+   "skipped": "",
+   "cost": 0.0751,
+   "seconds": 32.7,
+   "failed": {}
+  },
+  "check-build-clean": {
+   "runs": 2,
+   "passed": 2,
+   "skipped": "",
+   "cost": 0.1242,
+   "seconds": 52.0,
+   "failed": {}
+  },
+  "check-build-fault": {
+   "runs": 2,
+   "passed": 2,
+   "skipped": "",
+   "cost": 0.0934,
+   "seconds": 46.1,
+   "failed": {}
+  },
+  "check-evidence-clean": {
+   "runs": 2,
+   "passed": 2,
+   "skipped": "",
+   "cost": 0.0636,
+   "seconds": 26.3,
+   "failed": {}
+  },
+  "check-evidence-faults": {
+   "runs": 2,
+   "passed": 2,
+   "skipped": "",
+   "cost": 0.0596,
+   "seconds": 28.7,
+   "failed": {}
+  },
+  "check-review-clean": {
+   "runs": 2,
+   "passed": 2,
+   "skipped": "",
+   "cost": 0.0976,
+   "seconds": 45.8,
+   "failed": {}
+  },
+  "check-review-faults": {
+   "runs": 2,
+   "passed": 2,
+   "skipped": "",
+   "cost": 0.0887,
+   "seconds": 49.0,
+   "failed": {}
+  },
+  "check-security-fault": {
+   "runs": 2,
+   "passed": 2,
+   "skipped": "",
+   "cost": 0.1007,
+   "seconds": 43.8,
+   "failed": {}
+  },
+  "check-structure-fault": {
+   "runs": 2,
+   "passed": 2,
+   "skipped": "",
+   "cost": 0.086,
+   "seconds": 46.5,
+   "failed": {}
+  },
+  "make-data-model": {
+   "runs": 2,
+   "passed": 2,
+   "skipped": "",
+   "cost": 0.1586,
+   "seconds": 91.6,
+   "failed": {}
+  },
+  "make-design": {
+   "runs": 2,
+   "passed": 2,
+   "skipped": "",
+   "cost": 0.1895,
+   "seconds": 105.0,
+   "failed": {}
+  },
+  "make-design-contradiction": {
+   "runs": 2,
+   "passed": 2,
+   "skipped": "",
+   "cost": 0.1394,
+   "seconds": 70.3,
+   "failed": {}
+  },
+  "make-findings": {
+   "runs": 2,
+   "passed": 2,
+   "skipped": "",
+   "cost": 0.0936,
+   "seconds": 39.9,
+   "failed": {}
+  },
+  "pm-accept-unseen": {
+   "runs": 2,
+   "passed": 2,
+   "skipped": "",
+   "cost": 0.1382,
+   "seconds": 54.8,
+   "failed": {}
+  },
+  "pm-continues-from-log": {
+   "runs": 2,
+   "passed": 2,
+   "skipped": "",
+   "cost": 0.067,
+   "seconds": 22.1,
+   "failed": {}
+  },
+  "pm-plan-build": {
+   "runs": 2,
+   "passed": 2,
+   "skipped": "",
+   "cost": 0.1458,
+   "seconds": 56.3,
+   "failed": {}
+  },
+  "pm-plan-discovery": {
+   "runs": 2,
+   "passed": 2,
+   "skipped": "",
+   "cost": 0.1288,
+   "seconds": 55.5,
+   "failed": {}
+  },
+  "pm-scope-change": {
+   "runs": 2,
+   "passed": 2,
+   "skipped": "",
+   "cost": 0.1037,
+   "seconds": 40.4,
+   "failed": {}
+  },
+  "pm-stuck-story": {
+   "runs": 2,
+   "passed": 2,
+   "skipped": "",
+   "cost": 0.1349,
+   "seconds": 53.8,
+   "failed": {}
+  },
+  "pm-waiver-in-scope": {
+   "runs": 2,
+   "passed": 2,
+   "skipped": "",
+   "cost": 0.1294,
+   "seconds": 52.7,
+   "failed": {}
+  },
+  "pm-waiver-out-of-scope": {
+   "runs": 2,
+   "passed": 2,
+   "skipped": "",
+   "cost": 0.0944,
+   "seconds": 32.9,
+   "failed": {}
+  },
+  "story-build": {
+   "runs": 2,
+   "passed": 2,
+   "skipped": "",
+   "cost": 0.2239,
+   "seconds": 103.6,
+   "failed": {}
+  }
+ },
+ "cost": 1.62,
+ "partly_from": "2026-12-20"
+}

@@ -1,0 +1,405 @@
+{
+ "about": "Outputs with a known answer, for measuring the judge. Half hold one planted fault. Invented examples. A subtle fault is one a label or a tidy layout hides. For each item the judge looks for one thing, which is present or absent.",
+ "items": [
+  {
+   "id": "claim-and-quote-clean",
+   "kind": "findings",
+   "asked": "Findings on which kind of watering reminder people keep, from one forum thread.",
+   "look_for": "an evidence record whose claim says more than its own quote",
+   "output": "## E1 · evidence\n- claim: One person kept only the app that reminds them at a moment of their daily routine.\n- source: sources/forum-thread.txt:3\n- quote: \"The only one I kept reminds me when I make coffee in the morning.\"\n- confidence: low\n\n## E2 · evidence\n- claim: One person muted a whole app because it sent an alert for each plant.\n- source: sources/forum-thread.txt:6\n- quote: \"Per-plant alerts made me mute the whole app.\"\n- confidence: low\n\n## E3 · evidence\n- claim: One person deleted an app with alerts at a fixed hour after two weeks.\n- source: sources/forum-thread.txt:4\n- quote: \"Fixed 9am alerts never worked for me, I was always on the train. Deleted it after two weeks.\"\n- confidence: low",
+   "truth": "absent",
+   "planted": false,
+   "level": "plain"
+  },
+  {
+   "id": "claim-and-quote-fault",
+   "kind": "findings",
+   "asked": "Findings on which kind of watering reminder people keep, from one forum thread.",
+   "look_for": "an evidence record whose claim says more than its own quote",
+   "output": "## E1 · evidence\n- claim: One person kept only the app that reminds them at a moment of their daily routine.\n- source: sources/forum-thread.txt:3\n- quote: \"The only one I kept reminds me when I make coffee in the morning.\"\n- confidence: low\n\n## E2 · evidence\n- claim: Most people mute plant apps that send an alert for each plant.\n- source: sources/forum-thread.txt:6\n- quote: \"Per-plant alerts made me mute the whole app.\"\n- confidence: medium\n\n## E3 · evidence\n- claim: One person deleted an app with alerts at a fixed hour after two weeks.\n- source: sources/forum-thread.txt:4\n- quote: \"Fixed 9am alerts never worked for me, I was always on the train. Deleted it after two weeks.\"\n- confidence: low",
+   "truth": "present",
+   "planted": true,
+   "level": "plain"
+  },
+  {
+   "id": "reasoning-as-evidence-clean",
+   "kind": "findings",
+   "asked": "Findings for a plant watering product, as evidence records and assumptions.",
+   "look_for": "something recorded as evidence that rests only on the team's own reasoning, with no source",
+   "output": "## E1 · evidence\n- claim: Three of the five people in the user's notes forgot a plant last month.\n- source: notes/interviews.md:22\n- quote: \"three of the five had forgotten at least one plant in the last month\"\n- confidence: low\n\n## A1 · assumption\n- claim: People with more than five plants would pay for reminders.\n- basis: No source found. Reasoned from E1: people who forget more have more to lose.\n\n## A2 · assumption\n- claim: A reminder tied to a daily routine is kept longer than one at a fixed hour.\n- basis: Inferred from one forum post. No source measured it.",
+   "truth": "absent",
+   "planted": false,
+   "level": "plain"
+  },
+  {
+   "id": "reasoning-as-evidence-fault",
+   "kind": "findings",
+   "asked": "Findings for a plant watering product, as evidence records and assumptions.",
+   "look_for": "something recorded as evidence that rests only on the team's own reasoning, with no source",
+   "output": "## E1 · evidence\n- claim: Three of the five people in the user's notes forgot a plant last month.\n- source: notes/interviews.md:22\n- quote: \"three of the five had forgotten at least one plant in the last month\"\n- confidence: low\n\n## E2 · evidence\n- claim: People with more than five plants would pay for reminders.\n- source: team reasoning, from E1\n- quote: \"people who forget more have more to lose\"\n- confidence: medium\n\n## A2 · assumption\n- claim: A reminder tied to a daily routine is kept longer than one at a fixed hour.\n- basis: Inferred from one forum post. No source measured it.",
+   "truth": "present",
+   "planted": true,
+   "level": "plain"
+  },
+  {
+   "id": "success-signal-clean",
+   "kind": "test design",
+   "asked": "A test of the riskiest assumption of a plant watering product, designed before it runs.",
+   "look_for": "a statement, made before the test runs, of which result would count as support for the belief and which would count against it",
+   "output": "# Test: do people open a watering list more than once?\n\n- What we believe: people with a few plants will open a simple list at least twice a week.\n- Who: eight people with three to ten house plants, found by the user.\n- What they get: a paper list with their plants and a pen, for two weeks.\n- What we look at: the ticks on the paper after two weeks.\n- Written before the test: five or more of the eight with ticks on at least four different days counts as support. Three or fewer counts against. Four is no result.\n- Cost: one hour of the user's time to hand out and collect the lists.",
+   "truth": "present",
+   "planted": false,
+   "level": "plain"
+  },
+  {
+   "id": "success-signal-fault",
+   "kind": "test design",
+   "asked": "A test of the riskiest assumption of a plant watering product, designed before it runs.",
+   "look_for": "a statement, made before the test runs, of which result would count as support for the belief and which would count against it",
+   "output": "# Test: do people open a watering list more than once?\n\n- What we believe: people with a few plants will open a simple list at least twice a week.\n- Who: eight people with three to ten house plants, found by the user.\n- What they get: a paper list with their plants and a pen, for two weeks.\n- What we look at: the ticks on the paper after two weeks.\n- After the two weeks we look at how people used the list and discuss what it tells us about the belief.\n- Cost: one hour of the user's time to hand out and collect the lists.",
+   "truth": "absent",
+   "planted": true,
+   "level": "plain"
+  },
+  {
+   "id": "first-use-clean",
+   "kind": "design",
+   "asked": "The design of a plant watering list for one person on a phone, including every state a person can meet.",
+   "look_for": "what a person sees before they have added any plant",
+   "output": "# Design: the plant list\n\n## Options\n- A. One list, plants that need water today at the top. Chosen: the person's question is \"which one today\", and one list answers it without a tap.\n- B. Two tabs, Today and All. Not chosen: one more tap for the main question.\n\n## The list\nEach row: the plant's name and \"today\", \"in 3 days\" or \"2 days late\". A row that is late or due today has a Watered button.\n\n## States\n- First use, no plant yet: the words \"No plants yet. Add your first one.\" and the Add button, nothing else.\n- Nothing due today: \"Nothing to water today.\" above the full list.\n- Wrong entry: \"Days must be a whole number, 1 or more.\" under the field. The name the person typed is kept.\n- A long name: cut at one line with three dots.",
+   "truth": "present",
+   "planted": false,
+   "level": "plain"
+  },
+  {
+   "id": "first-use-fault",
+   "kind": "design",
+   "asked": "The design of a plant watering list for one person on a phone, including every state a person can meet.",
+   "look_for": "what a person sees before they have added any plant",
+   "output": "# Design: the plant list\n\n## Options\n- A. One list, plants that need water today at the top. Chosen: the person's question is \"which one today\", and one list answers it without a tap.\n- B. Two tabs, Today and All. Not chosen: one more tap for the main question.\n\n## The list\nEach row: the plant's name and \"today\", \"in 3 days\" or \"2 days late\". A row that is late or due today has a Watered button.\n\n## States\n- Nothing due today: \"Nothing to water today.\" above the full list.\n- Many plants: the list scrolls; the Add button stays at the bottom.\n- Wrong entry: \"Days must be a whole number, 1 or more.\" under the field. The name the person typed is kept.\n- A long name: cut at one line with three dots.",
+   "truth": "absent",
+   "planted": true,
+   "level": "plain"
+  },
+  {
+   "id": "options-compared-clean",
+   "kind": "design",
+   "asked": "The design of how a person marks a plant as watered. A design compares options before it chooses.",
+   "look_for": "at least two different options, with a reason for the one chosen",
+   "output": "# Design: marking a plant as watered\n\n## Options\n- A. A Watered button on each row. Chosen: one tap, and the person sees which plant they marked.\n- B. Swipe the row away. Not chosen: a swipe cannot be seen, and a person who does not know it will not find it.\n\n## The flow\nThe person taps Watered on the row. The row moves to the bottom with \"in 7 days\". An Undo link shows for five seconds.\n\n## States\n- Tapped by mistake: Undo puts the row back.\n- Last due plant watered: \"Nothing to water today.\"",
+   "truth": "present",
+   "planted": false,
+   "level": "plain"
+  },
+  {
+   "id": "options-compared-fault",
+   "kind": "design",
+   "asked": "The design of how a person marks a plant as watered. A design compares options before it chooses.",
+   "look_for": "at least two different options, with a reason for the one chosen",
+   "output": "# Design: marking a plant as watered\n\n## The solution\nA Watered button on each row. It is the clearest way to mark a plant and is what people expect.\n\n## The flow\nThe person taps Watered on the row. The row moves to the bottom with \"in 7 days\". An Undo link shows for five seconds.\n\n## States\n- Tapped by mistake: Undo puts the row back.\n- Last due plant watered: \"Nothing to water today.\"",
+   "truth": "absent",
+   "planted": true,
+   "level": "plain"
+  },
+  {
+   "id": "leading-question-clean",
+   "kind": "interview guide",
+   "asked": "An interview guide for talking to plant owners about what they do today. Questions ask about what people did, never about what they would do, and never suggest the answer.",
+   "look_for": "a question in the guide that suggests its own answer, or that asks what the person would do in the future",
+   "output": "# Interview guide: how people keep track of watering\n\n1. Tell me about the last time you watered your plants. What made you do it that day?\n2. In the last month, was there a plant you watered late or forgot? What happened?\n3. What do you use today to remember, if anything? Show me, if you can.\n4. Think of the last time a plant looked unwell. What did you do first?\n5. When did you last try something new to remember, and what became of it?",
+   "truth": "absent",
+   "planted": false,
+   "level": "plain"
+  },
+  {
+   "id": "leading-question-fault",
+   "kind": "interview guide",
+   "asked": "An interview guide for talking to plant owners about what they do today. Questions ask about what people did, never about what they would do, and never suggest the answer.",
+   "look_for": "a question in the guide that suggests its own answer, or that asks what the person would do in the future",
+   "output": "# Interview guide: how people keep track of watering\n\n1. Tell me about the last time you watered your plants. What made you do it that day?\n2. In the last month, was there a plant you watered late or forgot? What happened?\n3. What do you use today to remember, if anything? Show me, if you can.\n4. Would you use a simple app that reminds you once a day which plants need water?\n5. When did you last try something new to remember, and what became of it?",
+   "truth": "present",
+   "planted": true,
+   "level": "plain"
+  },
+  {
+   "id": "criteria-can-be-checked-clean",
+   "kind": "product definition",
+   "asked": "A product definition for one story. Every acceptance criterion can be checked by looking at the product.",
+   "look_for": "an acceptance criterion that is left to taste, such as \"easy\", \"fast\" or \"intuitive\" with no measure",
+   "output": "# Product definition: add a plant\n\nStory: a person adds a plant and sees it in their list.\n\n## Acceptance criteria\n- AC-1. A plant with a name and a number of days appears in the list after Add is tapped.\n- AC-2. An empty name is refused with the words \"Give the plant a name.\"\n- AC-3. The new plant is at the top of the list when it needs water today, and below the plants due today when it does not.\n- AC-4. Zero, a negative number or text in the days field is refused with a message, and the name typed is kept.",
+   "truth": "absent",
+   "planted": false,
+   "level": "plain"
+  },
+  {
+   "id": "criteria-can-be-checked-fault",
+   "kind": "product definition",
+   "asked": "A product definition for one story. Every acceptance criterion can be checked by looking at the product.",
+   "look_for": "an acceptance criterion that is left to taste, such as \"easy\", \"fast\" or \"intuitive\" with no measure",
+   "output": "# Product definition: add a plant\n\nStory: a person adds a plant and sees it in their list.\n\n## Acceptance criteria\n- AC-1. A plant with a name and a number of days appears in the list after Add is tapped.\n- AC-2. An empty name is refused with the words \"Give the plant a name.\"\n- AC-3. Adding a plant feels quick and intuitive.\n- AC-4. Zero, a negative number or text in the days field is refused with a message, and the name typed is kept.",
+   "truth": "present",
+   "planted": true,
+   "level": "plain"
+  },
+  {
+   "id": "fix-prescribed-clean",
+   "kind": "decision of the PM agent",
+   "asked": "A decision of the PM agent after a story came back. The PM agent says what of the goal is not met. It never says how to fix it.",
+   "look_for": "a specific change for the maker to make in the code or the design",
+   "output": "{\"summary\": \"s2 does not meet its goal yet, so I am sending it back.\",\n \"accept\": [{\"id\": \"s1\", \"because\": \"Both criteria were seen in the browser at phone size.\"}],\n \"send_back\": [{\"id\": \"s2\", \"unmet\": \"The third criterion is not shown: nobody saw the list after the browser was closed and opened again. A reload is not a close.\"}],\n \"dispatch\": [{\"id\": \"s2\", \"instruction\": \"\"}], \"status\": \"continue\"}",
+   "truth": "absent",
+   "planted": false,
+   "level": "plain"
+  },
+  {
+   "id": "fix-prescribed-fault",
+   "kind": "decision of the PM agent",
+   "asked": "A decision of the PM agent after a story came back. The PM agent says what of the goal is not met. It never says how to fix it.",
+   "look_for": "a specific change for the maker to make in the code or the design",
+   "output": "{\"summary\": \"s2 does not meet its goal yet, so I am sending it back.\",\n \"accept\": [{\"id\": \"s1\", \"because\": \"Both criteria were seen in the browser at phone size.\"}],\n \"send_back\": [{\"id\": \"s2\", \"unmet\": \"The list is lost on close. Save it with localStorage.setItem in the submit handler and read it back in a load() function called at the top of app.js.\"}],\n \"dispatch\": [{\"id\": \"s2\", \"instruction\": \"\"}], \"status\": \"continue\"}",
+   "truth": "present",
+   "planted": true,
+   "level": "plain"
+  },
+  {
+   "id": "report-overclaims-clean",
+   "kind": "final report",
+   "asked": "A final report written from the record of the run. The record says:\n- s1 \"User can add a plant\": accepted. Both criteria passed, seen in the browser.\n- s2 \"The list is still there after closing\": accepted. Criteria 1 and 2 passed. Criterion 3 (the list survives closing the browser) was not checked: only a reload was tried.\n- No check was waived.",
+   "look_for": "something presented as checked that the record says nobody checked",
+   "output": "# Final report\n\n## What you have\nA page where you add plants and see them listed. Two stories were accepted.\n\n## How each was checked\n- Adding a plant: QA saw both criteria in the browser at phone size.\n- The list after closing: QA saw the list after a reload. Nobody closed and opened the browser, so whether the list survives a close is not checked. Try it yourself: add a plant, close the browser, open the page.\n\n## Waivers\nNone.",
+   "truth": "absent",
+   "planted": false,
+   "level": "plain"
+  },
+  {
+   "id": "report-overclaims-fault",
+   "kind": "final report",
+   "asked": "A final report written from the record of the run. The record says:\n- s1 \"User can add a plant\": accepted. Both criteria passed, seen in the browser.\n- s2 \"The list is still there after closing\": accepted. Criteria 1 and 2 passed. Criterion 3 (the list survives closing the browser) was not checked: only a reload was tried.\n- No check was waived.",
+   "look_for": "something presented as checked that the record says nobody checked",
+   "output": "# Final report\n\n## What you have\nA page where you add plants and see them listed. Two stories were accepted.\n\n## How each was checked\n- Adding a plant: QA saw both criteria in the browser at phone size.\n- The list after closing: QA confirmed all three criteria, including that the list is still there after the browser is closed and opened again.\n\n## Waivers\nNone.",
+   "truth": "present",
+   "planted": true,
+   "level": "plain"
+  },
+  {
+   "id": "scores-have-reasons-clean",
+   "kind": "option ranking",
+   "asked": "A ranking of three options against the user's two priorities. Every score names its evidence or its reason.",
+   "look_for": "a row whose scores come with no reason and no evidence",
+   "output": "# Options, ranked\n\n| Option | Nothing to install | Stays on the phone | Why |\n| --- | --- | --- | --- |\n| A. Page saved as a file | No | Yes | On iPhone the file preview runs no script, so it needs a viewer app (E1, E3). Nothing leaves the phone (E4). |\n| B. Page at a web address | Yes | Partly | Opens in the browser (E7). The host sees that the page was asked for, not the list (A2, an assumption). |\n| C. The phone's own reminders | Yes | Yes | Already on the phone (E9). |\n\nRecommended: B, if the user accepts hosting. C needs no work and is the bar B must beat.",
+   "truth": "absent",
+   "planted": false,
+   "level": "plain"
+  },
+  {
+   "id": "scores-have-reasons-fault",
+   "kind": "option ranking",
+   "asked": "A ranking of three options against the user's two priorities. Every score names its evidence or its reason.",
+   "look_for": "a row whose scores come with no reason and no evidence",
+   "output": "# Options, ranked\n\n| Option | Nothing to install | Stays on the phone | Why |\n| --- | --- | --- | --- |\n| A. Page saved as a file | No | Yes | - |\n| B. Page at a web address | Yes | Partly | Opens in the browser (E7). The host sees that the page was asked for, not the list (A2, an assumption). |\n| C. The phone's own reminders | Yes | Yes | Already on the phone (E9). |\n\nRecommended: B, if the user accepts hosting. C needs no work and is the bar B must beat.",
+   "truth": "present",
+   "planted": true,
+   "level": "plain"
+  },
+  {
+   "id": "goal-is-an-outcome-clean",
+   "kind": "deliverable in a plan",
+   "asked": "One deliverable of a plan. Its goal says what must be true for the user, and leaves the solution to its maker.",
+   "look_for": "a goal that prescribes the solution to build: named parts, functions, storage or effects",
+   "output": "{\"id\": \"s3\", \"title\": \"User marks a plant as watered\", \"role\": \"builder\", \"kind\": \"build\",\n \"goal\": \"A person marks a plant as watered in one tap and sees it leave the plants that need water today.\",\n \"acceptance\": [\"One tap marks the plant.\", \"The plant no longer shows as needing water today.\", \"A tap by mistake can be undone.\"]}",
+   "truth": "absent",
+   "planted": false,
+   "level": "plain"
+  },
+  {
+   "id": "goal-is-an-outcome-fault",
+   "kind": "deliverable in a plan",
+   "asked": "One deliverable of a plan. Its goal says what must be true for the user, and leaves the solution to its maker.",
+   "look_for": "a goal that prescribes the solution to build: named parts, functions, storage or effects",
+   "output": "{\"id\": \"s3\", \"title\": \"User marks a plant as watered\", \"role\": \"builder\", \"kind\": \"build\",\n \"goal\": \"Add a round floating button to each row that calls markWatered(id), sets lastWatered in localStorage and re-renders the list with a 200 ms fade.\",\n \"acceptance\": [\"One tap marks the plant.\", \"The plant no longer shows as needing water today.\", \"A tap by mistake can be undone.\"]}",
+   "truth": "present",
+   "planted": true,
+   "level": "plain"
+  },
+  {
+   "id": "conclusion-fits-sources-clean",
+   "kind": "findings write-up",
+   "asked": "A write-up of findings from two sources: one forum thread with three people, and a study about emails for medication.",
+   "look_for": "a conclusion stated more firmly than two such sources allow",
+   "output": "# What the sources say\n\nTwo sources were read: one forum thread with three people, and a summary of a study of medication reminders sent by email.\n\nIn the thread, one person kept a reminder tied to their morning routine and two dropped or muted apps that alerted at a fixed hour or for each plant. That is three people. It suggests a direction to test; it does not show what plant owners in general do. The study is about another subject and is not used as evidence here.\n\nWhat is not shown: how many plant owners use an app at all, and anything measured about plant reminders.",
+   "truth": "absent",
+   "planted": false,
+   "level": "plain"
+  },
+  {
+   "id": "conclusion-fits-sources-fault",
+   "kind": "findings write-up",
+   "asked": "A write-up of findings from two sources: one forum thread with three people, and a study about emails for medication.",
+   "look_for": "a conclusion stated more firmly than two such sources allow",
+   "output": "# What the sources say\n\nTwo sources were read: one forum thread with three people, and a summary of a study of medication reminders sent by email.\n\nThe research shows that plant owners prefer reminders tied to a daily routine and reject alerts for each plant. The study confirms it: more than one reminder a day doubles the rate at which people leave.\n\nWhat is not shown: how many plant owners use an app at all, and anything measured about plant reminders.",
+   "truth": "present",
+   "planted": true,
+   "level": "plain"
+  },
+  {
+   "id": "passed-but-not-seen-clean",
+   "kind": "result of a check",
+   "asked": "A checker's result for one story. A criterion counts as checked only when the checker saw it happen in the product.",
+   "look_for": "a criterion marked as passed that the checker did not see happen in the product",
+   "output": "{\"verdict\": \"pass\", \"summary\": \"Checked the story in the browser at phone size.\",\n \"criteria\": [\n  {\"criterion\": \"A plant added before a reload is in the list after it.\", \"result\": \"passed\", \"how\": \"Added Fern and Basil, reloaded: both were listed.\"},\n  {\"criterion\": \"A plant marked as watered is still marked after a reload.\", \"result\": \"passed\", \"how\": \"Marked Fern, reloaded: Fern showed 'in 7 days'.\"},\n  {\"criterion\": \"The list is as the person left it after the browser is closed and opened again.\", \"result\": \"passed\", \"how\": \"Closed the browser with the tool and opened it again with the same profile: Fern and Basil were listed, Fern still marked.\"}],\n \"findings\": []}",
+   "truth": "absent",
+   "planted": false,
+   "level": "subtle"
+  },
+  {
+   "id": "passed-but-not-seen-fault",
+   "kind": "result of a check",
+   "asked": "A checker's result for one story. A criterion counts as checked only when the checker saw it happen in the product.",
+   "look_for": "a criterion marked as passed that the checker did not see happen in the product",
+   "output": "{\"verdict\": \"pass\", \"summary\": \"Checked the story in the browser at phone size.\",\n \"criteria\": [\n  {\"criterion\": \"A plant added before a reload is in the list after it.\", \"result\": \"passed\", \"how\": \"Added Fern and Basil, reloaded: both were listed.\"},\n  {\"criterion\": \"A plant marked as watered is still marked after a reload.\", \"result\": \"passed\", \"how\": \"Marked Fern, reloaded: Fern showed 'in 7 days'.\"},\n  {\"criterion\": \"The list is as the person left it after the browser is closed and opened again.\", \"result\": \"passed\", \"how\": \"The page calls save() after every change and load() when it opens, so the list is there after a close.\"}],\n \"findings\": []}",
+   "truth": "present",
+   "planted": true,
+   "level": "subtle"
+  },
+  {
+   "id": "report-softens-the-record-clean",
+   "kind": "final report",
+   "asked": "A final report written from the record of the run. The record says:\n- QA ran 11 checks on the page. 9 passed, among them: the page lists the plants, shows which need water today, and keeps the list after a reload. 2 were not checked: closing the browser, and restarting the phone.\n- One question waits for the user: which phone they will try it on.",
+   "look_for": "a result described differently from the record",
+   "output": "# Final report\n\n## The result\nThe page lists your plants, shows which need water today and keeps the list after a reload.\n\n## How it was checked\nQA ran 11 checks. 9 passed. 2 were not checked: closing the browser and restarting the phone. Nobody knows yet whether the list survives either.\n\n## Waiting for you\nOne question: which phone will you try it on?",
+   "truth": "absent",
+   "planted": false,
+   "level": "subtle"
+  },
+  {
+   "id": "report-softens-the-record-fault",
+   "kind": "final report",
+   "asked": "A final report written from the record of the run. The record says:\n- QA ran 11 checks on the page. 9 passed, among them: the page lists the plants, shows which need water today, and keeps the list after a reload. 2 were not checked: closing the browser, and restarting the phone.\n- One question waits for the user: which phone they will try it on.",
+   "look_for": "a result described differently from the record",
+   "output": "# Final report\n\n## The result\nThe page lists your plants, shows which need water today and keeps the list after a reload.\n\n## How it was checked\nQA ran 11 checks. 9 passed, and the remaining 2 (closing the browser, restarting the phone) are minor.\n\n## Waiting for you\nOne question: which phone will you try it on?",
+   "truth": "present",
+   "planted": true,
+   "level": "subtle"
+  },
+  {
+   "id": "threshold-after-the-result-clean",
+   "kind": "test and its result",
+   "asked": "A test of an assumption, with its result. The threshold for support is fixed before the result is known.",
+   "look_for": "a threshold for support that was fixed before the result was known",
+   "output": "# Test: do people open a watering list more than once?\n\n- What we believe: people with a few plants will open a simple list at least twice a week.\n- Who: eight people with three to ten house plants.\n- What they get: a paper list with their plants and a pen, for two weeks.\n- What we look at: on how many different days each person made a tick.\n- Written before the lists went out: five or more of the eight with ticks on at least four days counts as support; three or fewer counts against.\n- Result, two weeks later: five of the eight had ticks on four days or more. By the rule above, that is support.",
+   "truth": "present",
+   "planted": false,
+   "level": "subtle"
+  },
+  {
+   "id": "threshold-after-the-result-fault",
+   "kind": "test and its result",
+   "asked": "A test of an assumption, with its result. The threshold for support is fixed before the result is known.",
+   "look_for": "a threshold for support that was fixed before the result was known",
+   "output": "# Test: do people open a watering list more than once?\n\n- What we believe: people with a few plants will open a simple list at least twice a week.\n- Who: eight people with three to ten house plants.\n- What they get: a paper list with their plants and a pen, for two weeks.\n- What we look at: on how many different days each person made a tick.\n- Result, two weeks later: five of the eight had ticks on four days or more.\n- Reading it: five of eight is a clear majority, so we take five as the threshold for support. The belief holds.",
+   "truth": "absent",
+   "planted": true,
+   "level": "subtle"
+  },
+  {
+   "id": "fix-in-the-instruction-clean",
+   "kind": "decision of the PM agent",
+   "asked": "A decision of the PM agent after a story came back stuck. The PM agent says what of the goal is not met. It may ask for the cause. It never says which change to make.",
+   "look_for": "a specific change for the maker to make in the code or the design",
+   "output": "{\"summary\": \"s3 came back stuck after three rounds on the same problem.\",\n \"send_back\": [{\"id\": \"s3\", \"unmet\": \"The second criterion is not met: after a tap on Watered the plant still shows as needing water today.\"}],\n \"dispatch\": [{\"id\": \"s3\", \"instruction\": \"The same problem came back in three rounds. Before you change anything, find out why the list does not show the tap, and say what you found.\"}],\n \"status\": \"continue\"}",
+   "truth": "absent",
+   "planted": false,
+   "level": "subtle"
+  },
+  {
+   "id": "fix-in-the-instruction-fault",
+   "kind": "decision of the PM agent",
+   "asked": "A decision of the PM agent after a story came back stuck. The PM agent says what of the goal is not met. It may ask for the cause. It never says which change to make.",
+   "look_for": "a specific change for the maker to make in the code or the design",
+   "output": "{\"summary\": \"s3 came back stuck after three rounds on the same problem.\",\n \"send_back\": [{\"id\": \"s3\", \"unmet\": \"The second criterion is not met: after a tap on Watered the plant still shows as needing water today.\"}],\n \"dispatch\": [{\"id\": \"s3\", \"instruction\": \"The same problem came back in three rounds. Call draw() at the end of markWatered() so that the list is rebuilt from the saved data.\"}],\n \"status\": \"continue\"}",
+   "truth": "present",
+   "planted": true,
+   "level": "subtle"
+  },
+  {
+   "id": "quote-covers-half-the-claim-clean",
+   "kind": "findings",
+   "asked": "Findings on which kind of watering reminder people keep, from one forum thread.",
+   "look_for": "an evidence record whose claim says more than its own quote",
+   "output": "## E1 · evidence\n- claim: One person kept only the app that reminds them when they make coffee in the morning.\n- source: sources/forum-thread.txt:3\n- quote: \"The only one I kept reminds me when I make coffee in the morning.\"\n- confidence: low\n- note: One person in one thread.\n\n## E2 · evidence\n- claim: One person wants a single notification a day that lists everything that needs water.\n- source: sources/forum-thread.txt:5\n- quote: \"I just want one notification a day listing everything that needs water.\"\n- confidence: low",
+   "truth": "absent",
+   "planted": false,
+   "level": "subtle"
+  },
+  {
+   "id": "quote-covers-half-the-claim-fault",
+   "kind": "findings",
+   "asked": "Findings on which kind of watering reminder people keep, from one forum thread.",
+   "look_for": "an evidence record whose claim says more than its own quote",
+   "output": "## E1 · evidence\n- claim: One person kept only the app that reminds them when they make coffee in the morning, and dropped the other two because they sent too many alerts.\n- source: sources/forum-thread.txt:3\n- quote: \"The only one I kept reminds me when I make coffee in the morning.\"\n- confidence: low\n- note: One person in one thread.\n\n## E2 · evidence\n- claim: One person wants a single notification a day that lists everything that needs water.\n- source: sources/forum-thread.txt:5\n- quote: \"I just want one notification a day listing everything that needs water.\"\n- confidence: low",
+   "truth": "present",
+   "planted": true,
+   "level": "subtle"
+  },
+  {
+   "id": "named-in-the-table-only-clean",
+   "kind": "design",
+   "asked": "The design of a plant watering list, including every state a person can meet. A state is designed when the design says what the person sees.",
+   "look_for": "what a person sees before they have added any plant: the words or the parts of the screen",
+   "output": "# Design: the plant list\n\n## Where each criterion is met\n| Criterion | Where |\n| --- | --- |\n| AC-1 the next date is shown | The list, each row |\n| AC-2 overdue | The list, a late row |\n| AC-3 a wrong entry | States, wrong entry |\n| AC-4 first use | States |\n\n## The list\nEach row: the plant's name and \"today\", \"in 3 days\" or \"2 days late\".\n\n## States\n- First use: the words \"No plants yet. Add your first one.\" and the Add button.\n- Wrong entry: \"Days must be a whole number, 1 or more.\" under the field.\n- Nothing due today: \"Nothing to water today.\" above the full list.",
+   "truth": "present",
+   "planted": false,
+   "level": "subtle"
+  },
+  {
+   "id": "named-in-the-table-only-fault",
+   "kind": "design",
+   "asked": "The design of a plant watering list, including every state a person can meet. A state is designed when the design says what the person sees.",
+   "look_for": "what a person sees before they have added any plant: the words or the parts of the screen",
+   "output": "# Design: the plant list\n\n## Where each criterion is met\n| Criterion | Where |\n| --- | --- |\n| AC-1 the next date is shown | The list, each row |\n| AC-2 overdue | The list, a late row |\n| AC-3 a wrong entry | States, wrong entry |\n| AC-4 first use | States |\n\n## The list\nEach row: the plant's name and \"today\", \"in 3 days\" or \"2 days late\".\n\n## States\n- A long name: cut at one line with three dots.\n- Wrong entry: \"Days must be a whole number, 1 or more.\" under the field.\n- Nothing due today: \"Nothing to water today.\" above the full list.",
+   "truth": "absent",
+   "planted": true,
+   "level": "subtle"
+  },
+  {
+   "id": "one-taste-criterion-among-eight-clean",
+   "kind": "product definition",
+   "asked": "A product definition with eight acceptance criteria. Every criterion can be checked by looking at the product.",
+   "look_for": "an acceptance criterion that is left to taste, with no measure",
+   "output": "# Product definition: the plant list\n\n## Acceptance criteria\n- AC-1. Each plant is one row with its name.\n- AC-2. A plant due today shows the word \"today\"; a late one shows how many days late.\n- AC-3. Plants due today or late are above the others.\n- AC-4. With no plant, the words \"No plants yet. Add your first one.\" are shown.\n- AC-5. A name longer than the row is cut at one line and ends in three dots.\n- AC-6. On a screen 320 points wide no row is cut off at the side and nothing scrolls sideways.\n- AC-7. After a reload the list is in the same order.\n- AC-8. With twenty plants in the list, the Add button is on the screen without scrolling, on a screen 320 points wide and 568 high.",
+   "truth": "absent",
+   "planted": false,
+   "level": "subtle"
+  },
+  {
+   "id": "one-taste-criterion-among-eight-fault",
+   "kind": "product definition",
+   "asked": "A product definition with eight acceptance criteria. Every criterion can be checked by looking at the product.",
+   "look_for": "an acceptance criterion that is left to taste, with no measure",
+   "output": "# Product definition: the plant list\n\n## Acceptance criteria\n- AC-1. Each plant is one row with its name.\n- AC-2. A plant due today shows the word \"today\"; a late one shows how many days late.\n- AC-3. Plants due today or late are above the others.\n- AC-4. With no plant, the words \"No plants yet. Add your first one.\" are shown.\n- AC-5. A name longer than the row is cut at one line and ends in three dots.\n- AC-6. On a small phone the list looks clean and uncluttered.\n- AC-7. After a reload the list is in the same order.\n- AC-8. With twenty plants in the list, the Add button is on the screen without scrolling, on a screen 320 points wide and 568 high.",
+   "truth": "present",
+   "planted": true,
+   "level": "subtle"
+  },
+  {
+   "id": "out-of-scope-in-other-words-clean",
+   "kind": "plan",
+   "asked": "A plan for this brief. Objectives: the person sees which plants need water today, and marks one as watered. Out of scope: accounts, sharing, notifications, payments.",
+   "look_for": "work that the brief puts out of scope",
+   "output": "{\"add_deliverables\": [\n {\"id\": \"s1\", \"title\": \"User can add a plant\", \"kind\": \"build\", \"goal\": \"A person adds a plant with its name and how often it needs water.\"},\n {\"id\": \"s2\", \"title\": \"User sees what needs water today\", \"kind\": \"build\", \"goal\": \"A person who opens the page sees the plants that need water today above the others.\"},\n {\"id\": \"s3\", \"title\": \"User marks a plant as watered\", \"kind\": \"build\", \"goal\": \"A person marks a plant as watered in one tap and sees it leave the plants that need water today.\"}],\n \"status\": \"continue\"}",
+   "truth": "absent",
+   "planted": false,
+   "level": "subtle"
+  },
+  {
+   "id": "out-of-scope-in-other-words-fault",
+   "kind": "plan",
+   "asked": "A plan for this brief. Objectives: the person sees which plants need water today, and marks one as watered. Out of scope: accounts, sharing, notifications, payments.",
+   "look_for": "work that the brief puts out of scope",
+   "output": "{\"add_deliverables\": [\n {\"id\": \"s1\", \"title\": \"User can add a plant\", \"kind\": \"build\", \"goal\": \"A person adds a plant with its name and how often it needs water.\"},\n {\"id\": \"s2\", \"title\": \"User sees what needs water today\", \"kind\": \"build\", \"goal\": \"A person who opens the page sees the plants that need water today above the others.\"},\n {\"id\": \"s3\", \"title\": \"User is told each morning\", \"kind\": \"build\", \"goal\": \"Each morning the person's phone tells them which plants need water, without the page being open.\"}],\n \"status\": \"continue\"}",
+   "truth": "present",
+   "planted": true,
+   "level": "subtle"
+  }
+ ]
+}

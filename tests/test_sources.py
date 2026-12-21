@@ -6,6 +6,8 @@ from unittest import mock
 
 from product_team import sources
 
+from tests.helpers import MADE
+
 PAGE = """<html><head><title>Watering  house plants</title><style>p{color:red}</style></head>
 <body><nav>Home</nav><script>var hidden = "do not keep";</script>
 <h1>Watering</h1><p>Most people water by   calendar, not by need.</p><ul><li>Check the soil first.</li></ul></body></html>"""
@@ -47,7 +49,8 @@ class _Opener:
 @mock.patch.object(sources, "public", lambda host: True)
 class Saving(unittest.TestCase):
     def setUp(self):
-        self.root = pathlib.Path(tempfile.mkdtemp()).resolve()
+        self.root = pathlib.Path(tempfile.mkdtemp(prefix="team-test-")).resolve()
+        MADE.append(self.root)
 
     def test_a_page_is_saved_as_its_words_with_where_it_came_from(self):
         opener = _Opener(_Answer(PAGE))

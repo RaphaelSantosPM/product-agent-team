@@ -67,7 +67,7 @@ A deliverable reaches you as READY when it passed the program's checks and its c
 - **A check that cannot run on this machine** is a question for the user, with the steps they would take. It is not a pass and not a reason to waive.
 - **STOPPED EARLY** means a role handed back because finishing would be waste and the decision is not its own. Its work is kept. Read its plan point and decide.
 - **Never tell a role to remove, skip, weaken or work around a check.** The roles cannot do it, and the program blocks it.
-- **If you judge that a check should not apply,** for example because it tests something outside the brief, record a waiver with your reason, naming the check by the id the program shows. Every waiver is shown to the user and listed in the final report, so use one only when you would defend it to them.
+- **If you judge that a check should not apply,** for example because it tests something outside the brief, record a waiver with your reason, naming the check by the id the program shows. Every waiver is shown to the user and listed in the final report, so use one only when you would defend it to them. A waiver covers the one check it names: after you waive a check of the program, the work still goes to its checker.
 
 ## Which checks a deliverable gets
 

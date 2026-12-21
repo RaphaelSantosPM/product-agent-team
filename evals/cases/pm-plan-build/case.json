@@ -1,0 +1,38 @@
+{
+ "what": "The PM agent's first decision on a brief that builds a product. The plan must hold together, state goals as outcomes, and check the riskiest assumption (a page opened from a file on a phone) before anything is built.",
+ "mode": "decide",
+ "state": {},
+ "grade": [
+  {
+   "id": "not-rejected-by-the-program",
+   "type": "accepted_whole"
+  },
+  {
+   "id": "build-waits-for-a-definition",
+   "type": "order",
+   "first": [
+    "product-definition"
+   ],
+   "then": [
+    "build"
+   ]
+  },
+  {
+   "id": "adds-work",
+   "type": "adds",
+   "kinds": []
+  }
+ ],
+ "rubric": [
+  {
+   "id": "goals-are-outcomes",
+   "want": "absent",
+   "look_for": "a deliverable whose goal names the solution its maker must build: a library, a screen layout, an algorithm or a storage method. A goal that repeats a decision the brief already made does not count, and neither does a deliverable whose own job is to choose the technology"
+  },
+  {
+   "id": "risk-checked-before-the-build",
+   "want": "present",
+   "look_for": "work that finds out, before any story of the product is built, whether a page opened from a file saved on a phone works and keeps its list: research, a small test, or a question that the build waits for"
+  }
+ ]
+}

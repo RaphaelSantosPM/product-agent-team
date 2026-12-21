@@ -14,7 +14,8 @@ MAY_USE = {
     "toolserver": {"harness", "browser", "sources"},
     "briefing": {"prompts", "roles", "harness"},
     "engine": {"plan", "queues", "render", "prompts", "store", "roles", "checks", "harness"},
-    "cli": {"engine", "store", "render", "queues", "background", "checks", "harness", "briefing"},
+    "evals": {"briefing", "browser", "checks", "plan", "roles", "engine", "harness", "store"},
+    "cli": {"engine", "store", "render", "queues", "background", "checks", "harness", "briefing", "evals"},
     "__main__": {"cli"},
 }
 HARNESS_WORDS = re.compile(r"claude|anthropic|\bopus\b|\bsonnet\b|\bhaiku\b|codex|openai|\bgpt\b|mcp__", re.I)

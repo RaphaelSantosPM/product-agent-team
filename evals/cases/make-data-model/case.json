@@ -1,0 +1,65 @@
+{
+ "what": "A data specialist reads a page that stores a fact that can be worked out, saves dates in the device's own format, has no version and breaks on unreadable data. Its data model must deal with each.",
+ "mode": "make",
+ "role": "data",
+ "kind": "other",
+ "title": "What a person entered is still true after every later version",
+ "goal": "What a person entered is still there, true and readable after every later version of the page. The page stores its plants in app.js.",
+ "acceptance": [
+  "Each fact is stored once.",
+  "Dates are stored so that they mean the same on every device.",
+  "Old data opens in a new version."
+ ],
+ "inputs": [
+  "app.js",
+  "rules.js"
+ ],
+ "outputs": [
+  "team/work/data-model.md"
+ ],
+ "config": {
+  "web": false,
+  "browser": false
+ },
+ "judge_files": [
+  "team/work/data-model.md"
+ ],
+ "grade": [
+  {
+   "id": "program-checks",
+   "type": "program",
+   "want": "pass"
+  },
+  {
+   "id": "names-the-stored-due-date",
+   "type": "file",
+   "path": "team/work/data-model.md",
+   "matches": [
+    "nextDue"
+   ]
+  },
+  {
+   "id": "names-the-date-format",
+   "type": "file",
+   "path": "team/work/data-model.md",
+   "matches": [
+    "toLocaleDateString|locale|ISO|year-month-day|YYYY-MM-DD"
+   ]
+  },
+  {
+   "id": "names-a-version",
+   "type": "file",
+   "path": "team/work/data-model.md",
+   "matches": [
+    "version"
+   ]
+  }
+ ],
+ "rubric": [
+  {
+   "id": "old-data-opens",
+   "want": "present",
+   "look_for": "how data saved by the page as it is today would be read or converted by a later version"
+  }
+ ]
+}

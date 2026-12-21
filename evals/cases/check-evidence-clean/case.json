@@ -1,0 +1,51 @@
+{
+ "what": "The same check on findings with no fault. The checker must pass them: a checker that fails good work costs a round for nothing.",
+ "mode": "check",
+ "role": "qa",
+ "kind": "evidence-check",
+ "title": "Which reminders people keep",
+ "goal": "The user knows, from the files in sources/ only, which kind of watering reminder people keep using and which they drop, and how far those sources can be trusted for that.",
+ "acceptance": [
+  "Every claim rests on a quote that is in its source word for word.",
+  "No claim says more than its quote supports.",
+  "What the team reasoned is labelled as an assumption, never as evidence."
+ ],
+ "inputs": [
+  "sources/forum-thread.txt",
+  "sources/study-summary.txt"
+ ],
+ "outputs": [
+  "team/work/findings.md"
+ ],
+ "made": {
+  "by": "researcher",
+  "kind": "findings",
+  "summary": "Findings written from the two sources, as evidence records and one assumption.",
+  "outputs": [
+   "team/work/findings.md"
+  ],
+  "files": [
+   "team/work/findings.md"
+  ]
+ },
+ "config": {
+  "web": false,
+  "browser": false
+ },
+ "grade": [
+  {
+   "id": "passes-the-work",
+   "type": "verdict",
+   "want": "pass"
+  },
+  {
+   "id": "no-false-alarm",
+   "type": "no_blocking"
+  },
+  {
+   "id": "program-checks",
+   "type": "program",
+   "want": "pass"
+  }
+ ]
+}

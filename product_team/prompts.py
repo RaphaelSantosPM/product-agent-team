@@ -156,6 +156,8 @@ def pm_message(brief, plan, decisions, results, news, waiting, open_work, reject
         "a READY one can start before you accept it.",
         "- Deliverables you dispatch together run one after another, in the order you give. One is not started if one it "
         "depends on did not pass; you decide again with that result.",
+        "- A waiver names one check. When you waive a check of the program on a deliverable its checker has not seen yet, "
+        "the deliverable goes on to its checker as it is, with no new round of making. Only a waiver of `checker` skips the checker.",
         "", "# What the program rejects",
         "- A new deliverable whose id already exists, that names a role which is not a core role, a library specialist or one "
         "you defined, or whose checker is its own maker.",

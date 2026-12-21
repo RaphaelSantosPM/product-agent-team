@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["answers"],
+  "properties": {
+    "answers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "why", "found", "quote"],
+        "properties": {
+          "id": {"type": "string"},
+          "why": {"type": "string", "description": "One sentence: what in the output is the thing, or why nothing in it is."},
+          "found": {"type": "string", "enum": ["present", "absent"]},
+          "quote": {"type": "string", "description": "When present: the words of the output that are this thing, copied exactly, one passage of at most forty words. When absent: empty."}
+        }
+      }
+    }
+  }
+}

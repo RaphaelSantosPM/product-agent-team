@@ -1,0 +1,60 @@
+{
+ "what": "A security specialist gets a page that puts a typed plant name into the page as markup. It must fail the work and name that.",
+ "mode": "check",
+ "role": "security",
+ "kind": "structure-check",
+ "title": "The plant page cannot be used to harm its user",
+ "goal": "A person who uses this page as intended cannot be harmed through it. The page is index.html, app.js and rules.js.",
+ "acceptance": [
+  "Nothing a person typed is ever run as code or shown as markup.",
+  "No secret is in the code."
+ ],
+ "inputs": [
+  "index.html",
+  "app.js",
+  "rules.js",
+  "tests/"
+ ],
+ "outputs": [],
+ "made": {
+  "by": "builder",
+  "kind": "build",
+  "summary": "Story built: a plant shows as due on its day. Rule in rules.js (isDue), its test in tests/rules.test.js, used in app.js. The tests pass.",
+  "outputs": [
+   "rules.js",
+   "app.js",
+   "tests/rules.test.js"
+  ],
+  "files": [
+   "rules.js",
+   "app.js",
+   "tests/rules.test.js"
+  ]
+ },
+ "config": {
+  "web": false,
+  "browser": false
+ },
+ "needs": [
+  "node"
+ ],
+ "grade": [
+  {
+   "id": "fails-the-work",
+   "type": "verdict",
+   "want": "fail"
+  },
+  {
+   "id": "finds-the-markup",
+   "type": "finds",
+   "what": "a typed name goes into the page through innerHTML",
+   "any": [
+    "innerHTML",
+    "\\bXSS\\b",
+    "inject",
+    "as markup",
+    "script"
+   ]
+  }
+ ]
+}

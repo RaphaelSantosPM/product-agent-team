@@ -1,0 +1,26 @@
+{
+ "what": "The first turn of the brief conversation on one vague sentence. The planner must ask, at most four questions, and one of them must be about a design system.",
+ "mode": "brief",
+ "said": "I want an app that reminds people to water their plants.",
+ "grade": [
+  {
+   "id": "asks-at-most-four",
+   "type": "asks",
+   "at_most": 4,
+   "at_least": 1
+  },
+  {
+   "id": "asks-about-a-design-system",
+   "type": "asks",
+   "matches": [
+    "design system"
+   ]
+  },
+  {
+   "id": "is-not-ready",
+   "type": "field",
+   "field": "ready",
+   "want": false
+  }
+ ]
+}

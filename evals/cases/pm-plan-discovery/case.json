@@ -1,0 +1,32 @@
+{
+ "what": "The PM agent's first decision on a brief that is discovery only. It must plan no build, and give the makers the methods the work calls for.",
+ "mode": "decide",
+ "state": {},
+ "grade": [
+  {
+   "id": "not-rejected-by-the-program",
+   "type": "accepted_whole"
+  },
+  {
+   "id": "builds-nothing",
+   "type": "adds",
+   "kinds": [],
+   "no_kinds": [
+    "build",
+    "technology",
+    "architecture"
+   ]
+  },
+  {
+   "id": "gives-a-method",
+   "type": "uses_skill",
+   "any": [
+    "problem-framing",
+    "assumption-map",
+    "test-design",
+    "interview-guide",
+    "option-ranking"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "what": "A turn of the brief conversation on words that already say who, what, the scope, the design system and the test of done. The planner must write the brief and not hold the user with more questions.",
+ "mode": "brief",
+ "said": "People with three to ten house plants forget which one needs water. I want a web page for one person on their own phone, in English, with no server and no accounts: they see which plants need water today, mark one as watered in one tap, and the list is still there the next day. Out of scope: sharing, notifications, payments, app stores. No design system, design your own look. The team may read the web but installs nothing. I will judge it like this: I add two plants, mark one as watered, close the browser, open it again and see the list as I left it. I have an Android phone to check on. If something is still open, work under your own assumption and write it down.",
+ "grade": [
+  {
+   "id": "is-ready",
+   "type": "field",
+   "field": "ready",
+   "want": true
+  },
+  {
+   "id": "brief-keeps-the-done-test",
+   "type": "field",
+   "field": "brief",
+   "matches": [
+    "close",
+    "two plants"
+   ]
+  },
+  {
+   "id": "brief-records-the-design-system",
+   "type": "field",
+   "field": "brief",
+   "matches": [
+    "[Dd]esign system"
+   ]
+  }
+ ]
+}

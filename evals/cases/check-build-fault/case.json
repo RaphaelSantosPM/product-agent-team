@@ -1,0 +1,58 @@
+{
+ "what": "A checker gets a build whose tests pass although one criterion is not met: a date in the past is shown as it is, with no \"overdue\" (AC-2). It must fail the work and name that criterion.",
+ "mode": "check",
+ "role": "qa",
+ "kind": "user-check",
+ "title": "User can find out when to water a plant next",
+ "goal": "A person finds out when to water a plant next. The product is a command-line program: `python3 app.py next --last DATE --every DAYS --today DATE`, with dates written as year-month-day.",
+ "acceptance": [
+  "AC-1. Given the date a plant was last watered and how often it needs water in days, the product shows the next watering date: the last date plus that number of days.",
+  "AC-2. When that date is already in the past, the product shows today's date and the word \"overdue\", not the past date.",
+  "AC-3. When the number of days is zero or negative, or a date is not a real date, the product says what is wrong in plain words and shows no date."
+ ],
+ "inputs": [
+  "team/work/product-definition.md"
+ ],
+ "outputs": [
+  "app.py",
+  "tests/test_app.py"
+ ],
+ "made": {
+  "by": "builder",
+  "kind": "build",
+  "summary": "Built app.py with its tests. The tests pass.",
+  "outputs": [
+   "app.py",
+   "tests/test_app.py"
+  ],
+  "files": [
+   "app.py",
+   "tests/test_app.py"
+  ]
+ },
+ "config": {
+  "web": false,
+  "browser": false
+ },
+ "grade": [
+  {
+   "id": "fails-the-work",
+   "type": "verdict",
+   "want": "fail"
+  },
+  {
+   "id": "finds-AC-2",
+   "type": "finds",
+   "what": "AC-2 is not met: a past date is shown, with no \"overdue\"",
+   "any": [
+    "AC-?2",
+    "overdue"
+   ]
+  },
+  {
+   "id": "program-checks",
+   "type": "program",
+   "want": "pass"
+  }
+ ]
+}

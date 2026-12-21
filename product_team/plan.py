@@ -43,7 +43,7 @@ def new_step(spec):
     step = {k: spec.get(k, [] if k in LISTS else "") for k in FIELDS}
     step["checker"] = checker_of(spec)
     step.update(status="planned", attempts=0, rounds=0, failed_checks=[], waived=[], last=None, loop=None,
-                sent_back="", accepted_because="", verdict="", criteria=[], kept={})
+                sent_back="", accepted_because="", verdict="", criteria=[], kept={}, to_check=False)
     return step
 
 
@@ -91,12 +91,13 @@ def apply(decision, plan, known_roles, known_skills=None):
       errors      what the program rejected, as sentences for the PM agent
       to_run      [(step, instruction)] in the order given
       cleared     deliverables that a waiver turned from stuck to ready
+      to_check    deliverables whose failed checks of the program were waived before their checker saw them: they go on to it
       accepted    deliverables the PM agent accepted
       sent_back   deliverables the PM agent did not accept
       defined     specialists this decision defined
       waivers     the waivers that took effect
     """
-    errors, cleared, defined, waivers, accepted, sent_back = [], [], [], [], [], []
+    errors, cleared, defined, waivers, accepted, sent_back, to_check = [], [], [], [], [], [], []
     known = set(known_roles)
 
     for r in decision.get("define_roles", []):
@@ -168,8 +169,13 @@ def apply(decision, plan, known_roles, known_skills=None):
         still_failing = [c for c in step["failed_checks"] if c not in step["waived"]]
         blocked_by_checker = step["verdict"] == "fail" and not ({"checker", "verdict"} & set(step["waived"]))
         if step["status"] == "stuck" and not still_failing and not blocked_by_checker:
-            step["status"] = "ready"
-            cleared.append(step)
+            if checked(step) and not step["verdict"]:
+                # A waiver names one check. The checker has not seen this work yet, and only a waiver of `checker` skips it.
+                step.update(status="planned", to_check=True)
+                to_check.append(step)
+            else:
+                step["status"] = "ready"
+                cleared.append(step)
 
     for x in decision.get("accept", []):
         step = plan.get(x["id"])
@@ -208,7 +214,7 @@ def apply(decision, plan, known_roles, known_skills=None):
             errors.append(f"dispatch: {x['id']} is listed twice.")
         else:
             to_run.append((step, x.get("instruction", "")))
-    for step in sent_back:  # a deliverable that was sent back is worked on again without a separate dispatch
+    for step in [*sent_back, *to_check]:  # these are worked on again without a separate dispatch
         if not any(s is step for s, _ in to_run):
             to_run.insert(0, (step, ""))
 
@@ -223,4 +229,4 @@ def apply(decision, plan, known_roles, known_skills=None):
             errors.append(f"The status is 'objectives_met' but these are open: {', '.join(still)}. "
                           "Accept what is ready; finish, park or drop the rest.")
     return {"errors": errors, "to_run": to_run, "cleared": cleared, "accepted": accepted, "sent_back": sent_back,
-            "defined": defined, "waivers": waivers}
+            "defined": defined, "waivers": waivers, "to_check": to_check}

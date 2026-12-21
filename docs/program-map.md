@@ -24,9 +24,10 @@ Each part is one file in `product_team/`. A part uses only the parts listed in i
 | `sources` | Saved copies of web pages: read one public page, keep its words as a file, refuse local and private addresses | `save`, `fingerprint` | nothing |
 | `background` | Start a run detached from the client, find it again, stop it | `start`, `running`, `stop_now` | nothing |
 | `engine` | The loop: one decision, then each dispatched story made, checked and corrected between its maker and its checker, and the record | `run`, `call` | all of the above except `toolserver`, `briefing` and `background` |
-| `cli` | The commands. The only part that reads arguments and prints | `main` | `engine`, `store`, `render`, `queues`, `background`, `checks`, `harness`, `briefing` |
+| `evals` | Cases with a known answer, run through the same calls as a run: scripted graders first, then an AI judge, which is itself measured on planted faults | `run`, `run_case`, `grade`, `measure_judge`, `compare` | `engine`, `briefing`, `browser`, `checks`, `plan`, `roles`, `harness`, `store` |
+| `cli` | The commands. The only part that reads arguments and prints | `main` | `engine`, `store`, `render`, `queues`, `background`, `checks`, `harness`, `briefing`, `evals` |
 
-Nothing points back: no part uses `engine` or `cli`, and the parts in the first eight rows never use each other. The engine is handed a project and a harness; it does not create them.
+Nothing points back: no part but `evals` and `cli` uses `engine`, no part uses `cli`, and the parts in the first eight rows never use each other. A run never uses `evals`. The engine is handed a project and a harness; it does not create them.
 
 ## Data
 
@@ -40,6 +41,10 @@ All of it lives in the project, under `team/`. `store` is the only part that kno
 - `plan.md`, `decisions.md`, `queue.md`, `record.md`: pages for a person, rewritten by the program after every decision and step. `record.md` is the record of the run, which the final report is written from.
 - `work/screens/`: pictures the browser tool saved.
 - `state/`: the program's own files, not in git. `plan.json`, `queue.json`, `run.json`, `roles.json`, `sources.json` (the pages the source tool saved, with a fingerprint of each), `decisions.jsonl`, `events.jsonl`, and `calls/` with the prompt and result of every call.
+
+- `feedback.md`: what the user found wrong after a run, in their words, added by the `feedback` command. Each entry is a candidate for an eval case.
+
+The evals are the one thing that lives with the team and not in a project, under `evals/` in the repository: `cases/<name>/case.json` with a `project/` folder of starting files (and `held/` for tests the maker never sees), `judge.md` (the judge's instructions), `judge/set.json` (outputs with a known answer, for measuring the judge), `baseline.json` (the result later runs are compared with) and `results/` (every grade of every eval run, not in git). A case runs in a fresh temporary project.
 
 One story or deliverable is called a `step` in the code. It is a dictionary: `id, title, role, group, can_ask, skills, kind, goal, acceptance, inputs, outputs, checker, depends_on`, plus what the program adds: `status, attempts, rounds, verdict, criteria, failed_checks, waived, sent_back, accepted_because, last, kept` (what the record of the run says about it), and `loop`, the saved state of its rounds while it is being worked on.
 
@@ -59,6 +64,7 @@ Its statuses: `planned`, `running`, `ready` (passed its checks, not yet accepted
 - What the team may reach: the `web` and `network_hosts` settings, written by the brief conversation.
 - What the final report can say: `render.record_page`, and the `final-report` skill.
 - What a role may write: the `writes` line of its role file (`notes`, `checks` or `project`); the rule itself is in `checks`.
+- A new eval case: a folder in `evals/cases/`; see `evals/README.md`. A new kind of grader: `evals.grade`. What the judge is told: `evals/judge.md`, and measure it again after any change.
 - A new command: `cli`.
 - The order of work inside one turn of the loop: `engine`, and only there.
 
@@ -79,6 +85,7 @@ Its statuses: `planned`, `running`, `ready` (passed its checks, not yet accepted
 - **A step may follow its dependency in the same decision.** If the dependency does not finish, the step is not started and the PM agent decides again.
 - **The check belongs to the story.** Each story or deliverable names its checker, and the program adds QA for findings and for a build. An earlier version matched checks to work by kind and order; that is gone.
 - **A round must improve the result to earn another.** The same failed checks of the program twice, or a checker that finds no fewer blocking problems than the round before, ends the rounds and hands the story to the PM agent. This is what keeps a fix loop from running forever without putting a number on it.
+- **A waiver covers the one check it names.** When the PM agent waives a failed check of the program on work its checker has not seen, the program sends that work on to the checker. An earlier version marked it ready at once, so one waiver silently skipped the checker; the evals found it.
 - **Ready is not done.** A story that passed its checks waits for the PM agent's acceptance. A story that depends on it may start meanwhile.
 - **A role's area is enforced after the call, from git.** A file a role may not change is put back and the step fails. A new file a notes or checks role left outside its area is removed, so a check leaves the product as it found it.
 - **The program stops a loop that repeats itself.** Five decisions in a row that the program rejected whole end the run with the reasons. This is not a limit on work: a decision that starts a step resets the count.
@@ -87,4 +94,10 @@ Its statuses: `planned`, `running`, `ready` (passed its checks, not yet accepted
 - **The page-saving tool refuses this machine and private networks,** also when a public page redirects there, and it only reads.
 - **Evidence in any output is held to the quote check,** not only in findings: a design that quotes a design system's documents is checked the same way.
 - **A role call cannot leave a command in the background.** The harness holds a call open until every such command has ended, and a finished call stood for 13 minutes that way. The adapter turns the feature off. A role that needs a server starts it from its shell and stops it before it finishes.
+- **The evals run through the program, not through the harness's own eval tool.** A case makes the call a run makes (the same instructions, tools, sandbox and program checks), which a prompt sent to a bare session does not. It also goes through the harness adapter, so a second harness is measured by the same cases. And nothing can be published by mistake: the harness's tool publishes its report unless told not to.
+- **Scripts grade first, the judge second, and the judge is measured.** A verdict, a named fault, a passing command and what a decision did are graded by a script. The judge looks for what a script cannot. Its catch rate and false alarms are measured on pairs of outputs, one clean and one with a planted fault.
+- **The judge gives a word and a copy, and they must agree.** `evals.copied` checks the copy against the output; "present" needs words that are there and "absent" needs none.
+- **The judge is shown a number for each thing, never the id of the grade.** An id states the wanted outcome, and a judge that saw the ids answered whether the id was true, against its own reason.
+- **What the judge read is kept with the result,** so `evals rejudge` can ask again, for example on another model, without making the work again. `--votes` asks it several times and takes the majority; the default is once.
+- **Every case with a planted fault has a clean twin.** A checker that fails everything would pass every fault case; the twin measures the false alarm.
 - **The outbox records and asks.** Carrying out an approved item is not built.

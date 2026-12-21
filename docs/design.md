@@ -1,6 +1,6 @@
 # Design of version 1
 
-**Status:** the program that runs the team is built and has made three real runs on small invented briefs, two that build a product and one that is discovery only; see [program-tests.md](program-tests.md). Setup, the plugin, the viewer, the evals and the hooks inside a call are not built. Each section says what is built.
+**Status:** the program that runs the team is built and has made three real runs on small invented briefs, two that build a product and one that is discovery only. The evals are built and have a baseline. See [program-tests.md](program-tests.md). Setup, the plugin, the viewer, the evals and the hooks inside a call are not built. Each section says what is built.
 
 **Two terms.** "The user" is the person who installs and briefs the team, a product manager. "The PM agent" is the agent that plans and orchestrates.
 
@@ -201,7 +201,7 @@ The builder cannot edit the checks; QA owns them. A hook stops any role from cha
 - **Which files a step changed** comes from git, not from what the role reports. A file the role may not change is put back and the step fails: the brief and the settings for every role, the checks for a builder, and the product for a role that only writes notes or checks. A new file such a role left outside its own area is removed, so a check leaves the product as it found it.
 - **The floor** runs by kind of output. Findings: every record is in the agreed format and every quote from a file is in that file. A design: every acceptance criterion id from its inputs appears in it. A technology or build step: the check command exits with 0 and no test file from the last passing build is gone. A check step: it gave a verdict.
 - **What must hold before the work is called done:** every story and deliverable passed its checker and was accepted by the PM agent, or is parked or dropped with a reason. The checker gives a result for every acceptance criterion: passed, failed or not checked. A pass with a failed criterion does not count as a pass.
-- **A waiver names a check by its id:** a failed check of the program, the checker itself, or a failing verdict. The program rejects any other.
+- **A waiver names one check by its id:** a failed check of the program, the checker itself, or a failing verdict. The program rejects any other. Waiving a check of the program does not skip the checker: what was made goes on to its checker as it is, with no new round of making. Only a waiver of the checker itself skips it.
 - **Check commands run in isolation:** writes only in the project, no outside network, a local server allowed.
 
 The hooks inside a call are not built. Until they are, a forbidden change is caught after the call and undone, not blocked while it happens.
@@ -228,15 +228,22 @@ The hooks inside a call are not built. Until they are, a forbidden change is cau
 
 ## Evals
 
-- **Scripted graders** first: a file exists, a command passes, a pattern matches.
-- **AI judge** with a written rubric per kind of output, on a different model from the author where the plan has one.
-- **Measuring the judge:** known faults planted in good outputs give its catch rate; clean outputs give its false-alarm rate.
-- **PM agent cases:** given a plan, a decisions log and a result, does the next decision follow from them, keep to the rules above, and avoid repeating or contradicting a logged decision?
-- **Discovery cases:** planted faults such as a claim its source does not support, an assumption presented as evidence, and a test with no success signal.
-- **Removal tests:** the same cases with one role taken out.
-- **When they run:** on a change to a role's instructions, the judge, or a default model. Never during a normal run. Each eval run reports its own cost.
-- **Tool:** Claude Code's built-in eval command, with cases kept in a neutral format and rendered into its layout. The command publishes its report unless told not to, so the team always runs it with publishing off.
-- **Feedback loop:** a `feedback` command records what the user found wrong after a run, and each entry becomes a candidate case.
+An eval is a small piece of work with a known answer. The evals say whether a change to a role's instructions, a skill, the judge or a default model made the team better or worse. They run on such a change, never during a run, and every eval run reports its own cost.
+
+- **A case runs the call a run makes.** The program copies the case's files into a fresh project and makes one call exactly as the loop would: a maker's round, a checker's round, a whole story with its rounds, a decision of the PM agent, or a turn of the brief conversation. The role gets the same instructions, tools, sandbox and program checks as in a run.
+- **Scripted graders first:** the verdict, each planted fault named in what the checker reported as wrong, a command that passes, tests the maker never saw, and what a decision did (accepted, sent back, waived, proposed, dispatched, planned in which order).
+- **An AI judge second,** for what a script cannot decide. It looks for one named thing in an output, says whether it is present or absent, and copies the words that are that thing. Its instructions are in `evals/judge.md`.
+- **The judge's answer has to agree with itself.** A script checks that the copied words are in the output word for word, and that "present" comes with words and "absent" with none. When they disagree the answer is thrown away and the judge is asked again; after three tries it stands as "unclear" and the grade does not pass. This is the rule the team already holds its research to: a claim needs words someone else can find.
+- **The judge sees a number for each thing, never the name of the grade.** A grade's name states the wanted outcome, such as `does-not-prescribe-the-fix`. A judge that was shown those names answered whether the name was true: on one real output it said the fault was present 8 times in 8, each time with a reason saying it was absent. With numbers it was right 10 times in 10 on the same output.
+- **What the judge read is kept with the result,** so an answer can be audited, or asked again on another model without making the work again. It can be asked several times with the majority counting; the default is once.
+- **The judge is measured.** `evals/judge/set.json` holds pairs of outputs: one clean, one with a single planted fault. In some pairs the fault is a thing that should not be there, in others a thing that is missing, so a judge that always finds or never finds scores badly. The measurement gives how many planted faults it caught and how many false alarms it raised on the clean ones. It is repeated when the judge's instructions or model change.
+- **Checkers are measured the same way.** Every case that gives a checker work with planted faults has a twin with clean work, which the checker must pass.
+- **PM agent cases:** given a plan, a log and results, the next decision is graded: it must not accept what nobody saw, not waive a check that is the story's own goal, stop a check that the scope makes pointless from blocking, put a change of scope to the user, and never prescribe the fix.
+- **Removal tests:** the same cases with one role or one skill taken out (`--without`), compared with the baseline. A role or skill that makes no measured difference is a candidate to remove.
+- **The baseline** is the last result kept on purpose. A later run lists each case that passed more or less often.
+- **One run of a case shows little.** `--repeat` runs each case several times; the report gives passes out of runs.
+- **Feedback loop:** the `feedback` command records what the user found wrong after a run, in the project. Each entry is a candidate case.
+- **Not the harness's own eval tool.** An earlier version of this design used it. The cases now run through the program, for the reasons in [program-map.md](program-map.md): they exercise the real call, they work for any harness, and nothing can be published by mistake.
 
 ## Memory and context
 
@@ -279,7 +286,7 @@ Every failure message says what happened, why, and the next command. `doctor` re
 | 2 | Claude Code adapter, the five core roles, specialists, the discovery skills and the tool server, with the check that keeps the shared part neutral | Written: five roles, four specialists and thirteen skills. Each role and specialist was tested once with a real call; group steps, asking, stopping early and the browser tool once each, see [role-tests.md](role-tests.md). Built: the adapter, the tool server (asking another role, a browser that clicks and types, saving a copy of a web page), and the neutrality check. Three real runs are done |
 | 3 | Isolation, hooks and the outbox | Partly: role calls run in the sandbox, check commands run isolated, and the outbox records and asks. Hooks inside a call and carrying out an approved item are not built |
 | 4 | Viewer and memory fold | Not started. The decisions log is already shortened for the PM agent |
-| 5 | Evals: cases, judge, planted faults, baselines, removal tests, default models | Not started |
+| 5 | Evals: cases, judge, planted faults, baselines, removal tests, default models | Built: 23 cases, the measured judge, a baseline, removal by role or skill, and the feedback command. One removal test was run. No role's default model was chosen from eval results yet, only the judge's. See [program-tests.md](program-tests.md) |
 | 6 | Commands and documents; the smoke test | Partly: init, brief, run, status, approve, deny, answer, comment and stop work from a terminal. Setup, the plugin and the smoke test are not built |
 | 7 | First real run on a real brief | Not started. Three runs on small invented briefs are done |
 | 8 | Publish | Not started |
@@ -302,5 +309,6 @@ Every failure message says what happened, why, and the next command. `doctor` re
 - Nothing matches the depth of the work to the size of the brief: on a one-page product, about a fifth of the cost built and checked the product.
 - A command that hangs inside a role's call holds the run until the call ends.
 - A forbidden change is undone after the call, not blocked during it.
-- The AI judge can be wrong. Planted faults measure this; they do not remove it.
+- The AI judge can be wrong. Planted faults measure this; they do not remove it. The set that measures it is too easy to tell one model from another: every model caught every planted fault.
+- Every eval case passes today. The cases can show that a change made the team worse, not that it made it better.
 - Discovery is desk work, so its findings are only as strong as public sources and the material the user provides.

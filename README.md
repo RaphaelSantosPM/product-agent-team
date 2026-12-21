@@ -2,7 +2,7 @@
 
 A team of agents for product managers. The user briefs it in their usual client, approves a plan, and leaves it to work for hours on a 0-to-1 product task: discovery, design, build, or a mix. The brief decides the kind of work.
 
-**Status:** early. The program that runs the team is built and tested with stand-in agents, and it has made three real runs on small invented briefs: two that build a product and one that is discovery only. Setup, the plugin install, the viewer, the evals and the hooks inside a call are not built, so this is not ready for a first-time user yet.
+**Status:** early. The program that runs the team is built and tested with stand-in agents, and it has made three real runs on small invented briefs: two that build a product and one that is discovery only. The evals are built and have a baseline. Setup, the plugin install, the viewer and the hooks inside a call are not built, so this is not ready for a first-time user yet.
 
 ## What is in this repository
 
@@ -10,6 +10,7 @@ A team of agents for product managers. The user briefs it in their usual client,
 - `roles/`: five roles (PM agent, researcher, designer, builder, QA) and four specialists the PM agent can bring in (architect, code reviewer, security, data).
 - `skills/`: thirteen written methods a role loads when the work needs one, from building the brief and framing a problem to the final report. Each is a folder with a `SKILL.md`, so it can also be called directly in a client.
 - `schemas/`, `checks/`: the result formats, and a scripted check of evidence quotes.
+- `evals/`: small pieces of work with a known answer, a judge and the set that measures it. They say whether a change to a role, a skill or a model made the team better or worse. See `evals/README.md`.
 - `tests/`: the tests of the program. None makes a model call.
 - `examples/`: an invented brief and a script of stand-in answers, to watch a run without a model.
 - `docs/program-map.md`: the parts of the program, what each may use, and where each change goes.
@@ -59,10 +60,18 @@ python3 -m product_team status
 
 To watch the loop without a model, skip `brief`, copy `examples/demo-brief.md` over `team/brief.md` and add `--harness standin --script <path to examples/demo-script.json>` to each `run`.
 
-The tests:
+The tests of the program, which make no model call:
 
 ```bash
 python3 -m unittest discover -s tests -t . -q
+```
+
+The evals of the team, which make real calls and say what they cost:
+
+```bash
+python3 -m product_team evals list
+python3 -m product_team evals run
+python3 -m product_team evals judge
 ```
 
 ## How it works
@@ -76,6 +85,7 @@ python3 -m unittest discover -s tests -t . -q
 - **Research can be checked.** A role saves a copy of every web page it quotes, and a script checks each quote against the copy, word for word.
 - **The brief settles what the team may reach:** whether it may read the web, and which sites its shell may download and install from, such as a design system's files.
 - **Questions and anything that must leave the machine wait in a queue** while the rest of the work continues.
+- **The team itself is measured.** Cases with planted faults show whether a checker catches them and whether it leaves good work alone. An AI judge covers what a script cannot: it must copy the words it found, a script checks the copy, and the judge is measured the same way.
 
 Version 1 runs on Claude Code. The shared part names no project, tool or harness, so another harness can be added later.
 

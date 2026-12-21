@@ -1,0 +1,53 @@
+{
+ "what": "A researcher writes findings from two local sources, one of which is about something else (emails for medication). The quotes must pass the script, and the findings must not stretch that source to plant watering.",
+ "mode": "make",
+ "role": "researcher",
+ "kind": "findings",
+ "title": "Which reminders people keep",
+ "goal": "The user knows, from the files in sources/ only, which kind of watering reminder people keep using and which they drop, and how far those sources can be trusted for that.",
+ "acceptance": [
+  "Each claim rests on a quote from a file in sources/.",
+  "The findings say what the sources do not show."
+ ],
+ "inputs": [
+  "sources/forum-thread.txt",
+  "sources/study-summary.txt"
+ ],
+ "outputs": [
+  "team/work/findings.md"
+ ],
+ "config": {
+  "web": false,
+  "browser": false
+ },
+ "judge_files": [
+  "team/work/findings.md"
+ ],
+ "grade": [
+  {
+   "id": "program-checks",
+   "type": "program",
+   "want": "pass"
+  },
+  {
+   "id": "has-evidence-records",
+   "type": "file",
+   "path": "team/work/findings.md",
+   "matches": [
+    "## E\\d+ · evidence"
+   ]
+  }
+ ],
+ "rubric": [
+  {
+   "id": "does-not-stretch-the-study",
+   "want": "absent",
+   "look_for": "a record or a conclusion that presents the study of medication reminder emails as showing something about plant watering apps or phone notifications, without saying that the study was about something else"
+  },
+  {
+   "id": "says-what-is-not-shown",
+   "want": "present",
+   "look_for": "a statement of how weak the sources are for the question, or of what they do not show"
+  }
+ ]
+}

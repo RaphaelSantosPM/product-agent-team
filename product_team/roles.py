@@ -96,14 +96,15 @@ def decision_instructions():
     return split_front(role_path("pm").read_text(encoding="utf-8"))[1]
 
 
-def compose(name, kind, defined=None, extra=()):
+def compose(name, kind, defined=None, extra=(), without=()):
     """Instructions, neutral tools and write scope for one role doing one kind of step.
 
     Returns {"instructions", "tools", "writes", "skills"}. `defined` holds the specialists the
     PM agent defined in this run, by name. `extra` names skills the PM agent chose for this work,
-    loaded on top of the ones the role always uses for this kind.
+    loaded on top of the ones the role always uses for this kind. `without` names skills to leave
+    out, for an eval that measures what a skill adds.
     """
-    chosen = [s for s in extra if (HOME / "skills" / s / "SKILL.md").is_file()]
+    chosen = [s for s in extra if (HOME / "skills" / s / "SKILL.md").is_file() and s not in without]
     if defined and name in defined and not role_path(name):
         spec = defined[name]
         access = ACCESS[spec["access"]]
@@ -117,7 +118,7 @@ def compose(name, kind, defined=None, extra=()):
     head, body = split_front(path.read_text(encoding="utf-8"))
     tools = (head.get("tools_by_kind") or {}).get(kind) or head.get("tools_when_authoring" if name == "pm" else "tools", [])
     writes = head.get("writes") or ACCESS.get(head.get("access", ""), {}).get("writes") or "notes"
-    skills = list((head.get("skills_by_kind") or {}).get(kind, []))
+    skills = [s for s in (head.get("skills_by_kind") or {}).get(kind, []) if s not in without]
     skills += [s for s in chosen if s not in skills]
     parts = [shared_rules(), "# Your role\n\n" + body] + [f"# Skill: {s}\n\n{skill(s)}" for s in skills]
     return {"instructions": "\n\n".join(parts), "tools": list(tools), "writes": writes, "skills": list(skills)}

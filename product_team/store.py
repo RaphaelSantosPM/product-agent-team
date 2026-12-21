@@ -137,6 +137,13 @@ class Project:
         path = self.state / "decisions.jsonl"
         return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()] if path.is_file() else []
 
+    def add_feedback(self, text, decision_n=0):
+        """What the user found wrong after a run, in their words. Each entry is a candidate for an eval case."""
+        path = self.team / "feedback.md"
+        head = "" if path.is_file() else "# Feedback\n\nWhat was found wrong after a run, in the user's words. Each entry is a candidate for an eval case.\n"
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(f"{head}\n- {datetime.date.today().isoformat()}, after decision {decision_n}: {text}\n")
+
     def add_decision(self, decision):
         self.state.mkdir(parents=True, exist_ok=True)
         with open(self.state / "decisions.jsonl", "a", encoding="utf-8") as f:

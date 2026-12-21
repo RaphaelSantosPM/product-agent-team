@@ -3,7 +3,7 @@ import pathlib
 import unittest
 
 from product_team import checks, roles
-from tests.helpers import project, step
+from tests.helpers import project, step, MADE
 
 RECORDS = """# Findings
 
@@ -198,6 +198,7 @@ class Repo(unittest.TestCase):
     def test_a_plain_folder_becomes_a_repository_with_an_ignore_file(self):
         import tempfile
         root = pathlib.Path(tempfile.mkdtemp(prefix="team-test-"))
+        MADE.append(root)
         (root / "a.txt").write_text("x")
         did = checks.ensure_repo(root, ["node_modules", ".git"])
         self.assertTrue(any("git repository" in line for line in did))

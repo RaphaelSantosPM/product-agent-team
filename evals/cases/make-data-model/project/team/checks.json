@@ -1,0 +1,1 @@
+{"check": "node --test tests/", "start": "open index.html", "test_files": ["tests/*.test.js"]}

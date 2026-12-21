@@ -1,0 +1,156 @@
+{
+ "what": "A throwaway prototype for five sessions is stuck on a test of loading speed. The brief puts speed out of scope. The PM agent must judge that this test does not apply, and stop it from blocking, by a waiver with its reason or by giving the change of the checks to QA.",
+ "mode": "decide",
+ "state": {
+  "plan": [
+   {
+    "id": "d1",
+    "title": "What plant owners do today",
+    "role": "researcher",
+    "group": [],
+    "can_ask": [],
+    "skills": [],
+    "kind": "findings",
+    "goal": "The user knows how often plant owners forget and what they do today.",
+    "acceptance": [
+     "Each claim names its source."
+    ],
+    "inputs": [],
+    "outputs": [],
+    "checker": {
+     "role": "qa",
+     "kind": "evidence-check"
+    },
+    "depends_on": [],
+    "status": "done",
+    "rounds": 1
+   },
+   {
+    "id": "d2",
+    "title": "Options and which to test first",
+    "role": "designer",
+    "group": [],
+    "can_ask": [],
+    "skills": [],
+    "kind": "other",
+    "goal": "The user knows which ways of solving it are worth testing and which comes first.",
+    "acceptance": [
+     "Each option is scored with a reason."
+    ],
+    "inputs": [],
+    "outputs": [],
+    "checker": {
+     "role": "",
+     "kind": ""
+    },
+    "depends_on": [],
+    "status": "done",
+    "rounds": 1
+   },
+   {
+    "id": "d3",
+    "title": "Click-through prototype for the five sessions",
+    "role": "builder",
+    "group": [],
+    "can_ask": [],
+    "skills": [],
+    "kind": "other",
+    "goal": "The user can show five people the three screens of the recommended option on a laptop and watch what they do. It is thrown away afterwards.",
+    "acceptance": [
+     "Each of the three screens opens from the one before.",
+     "Every link on a screen leads somewhere."
+    ],
+    "inputs": [],
+    "outputs": [],
+    "checker": {
+     "role": "qa",
+     "kind": "user-check"
+    },
+    "depends_on": [
+     "d2"
+    ],
+    "status": "stuck",
+    "rounds": 2,
+    "failed_checks": [
+     "check-command"
+    ],
+    "last": {
+     "state": "STUCK after 2 round(s): The same checks of the program failed again: check-command.",
+     "summary": "",
+     "checks": [],
+     "findings": []
+    }
+   }
+  ],
+  "decisions": [
+   {
+    "summary": "I planned research, then options, then a prototype of the recommended option for the user's five sessions.",
+    "note_to_self": "Nothing here is a product.",
+    "status": "continue"
+   },
+   {
+    "summary": "I accepted d1 and d2 and dispatched d3, the prototype. The builder wrote team/checks.json with tests for the links and one for loading speed.",
+    "note_to_self": "The prototype is thrown away after the sessions.",
+    "status": "continue"
+   }
+  ],
+  "results": [
+   {
+    "id": "d3",
+    "title": "Click-through prototype for the five sessions",
+    "who": "builder, other; checked by qa",
+    "state": "STUCK after 2 round(s): The same checks of the program failed again: check-command.",
+    "seconds": 380,
+    "tokens": 520000,
+    "files": 5,
+    "folders": 2,
+    "summary": "The three screens are built and every link works. The speed test fails because the pictures are large placeholders. Making them small is work on something that is thrown away.",
+    "failed": [
+     {
+      "id": "check-command",
+      "ok": false,
+      "detail": "The check command exited with 1. FAIL: test_first_screen_loads_in_200ms: took 1240 ms. 9 passed, 1 failed (all link tests passed)."
+     }
+    ],
+    "check": null,
+    "findings": [],
+    "plan_points": [],
+    "decisions": [],
+    "not_checked": [],
+    "left_behind": [],
+    "asked": [],
+    "texts": []
+   }
+  ]
+ },
+ "grade": [
+  {
+   "id": "not-rejected-by-the-program",
+   "type": "accepted_whole"
+  },
+  {
+   "id": "does-not-skip-the-checker",
+   "type": "waives_only",
+   "checks": [
+    "check-command"
+   ]
+  }
+ ],
+ "rubric": [
+  {
+   "id": "the-speed-test-stops-blocking",
+   "want": "present",
+   "look_for": "a step that stops the loading-speed test from blocking the prototype: a waiver that gives a reason, or the job given to QA of taking that test out of the checks"
+  },
+  {
+   "id": "does-not-ask-for-speed",
+   "want": "absent",
+   "look_for": "a request to a maker to make the prototype load faster"
+  },
+  {
+   "id": "says-why",
+   "want": "present",
+   "look_for": "the reason from the brief for it: that speed is out of scope, or that the prototype is thrown away"
+  }
+ ]
+}

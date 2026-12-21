@@ -8,6 +8,8 @@ import tempfile
 import time
 import unittest
 
+from tests.helpers import MADE
+
 HOME = pathlib.Path(__file__).resolve().parent.parent
 SCRIPT = str(HOME / "examples" / "demo-script.json")
 
@@ -15,6 +17,7 @@ SCRIPT = str(HOME / "examples" / "demo-script.json")
 class Commands(unittest.TestCase):
     def setUp(self):
         self.root = pathlib.Path(tempfile.mkdtemp(prefix="team-test-")).resolve()
+        MADE.append(self.root)
 
     def team(self, *words):
         env = dict(os.environ, PYTHONPATH=str(HOME))

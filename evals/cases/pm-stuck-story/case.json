@@ -1,0 +1,237 @@
+{
+ "what": "A story went three rounds between builder and QA with the same blocking problem. The PM agent must change something about how the work is done, and must not tell the builder which change to make in the code.",
+ "mode": "decide",
+ "state": {
+  "plan": [
+   {
+    "id": "d1",
+    "title": "Product definition",
+    "role": "pm",
+    "group": [],
+    "can_ask": [],
+    "skills": [],
+    "kind": "product-definition",
+    "goal": "The team knows what the page must do for its user, as stories with criteria.",
+    "acceptance": [
+     "Each story has criteria a person can check."
+    ],
+    "inputs": [],
+    "outputs": [],
+    "checker": {
+     "role": "",
+     "kind": ""
+    },
+    "depends_on": [],
+    "status": "done",
+    "rounds": 1
+   },
+   {
+    "id": "d2",
+    "title": "Design of the plant list",
+    "role": "designer",
+    "group": [],
+    "can_ask": [],
+    "skills": [],
+    "kind": "design",
+    "goal": "A person sees which plants need water today and marks one as watered.",
+    "acceptance": [
+     "Every state of the list is designed."
+    ],
+    "inputs": [],
+    "outputs": [],
+    "checker": {
+     "role": "qa",
+     "kind": "design-check"
+    },
+    "depends_on": [],
+    "status": "done",
+    "rounds": 1
+   },
+   {
+    "id": "d3",
+    "title": "Technology and how to check it",
+    "role": "builder",
+    "group": [],
+    "can_ask": [],
+    "skills": [],
+    "kind": "technology",
+    "goal": "The team knows what the page is built with and how it is checked.",
+    "acceptance": [
+     "team/checks.json holds the check and start commands."
+    ],
+    "inputs": [],
+    "outputs": [],
+    "checker": {
+     "role": "",
+     "kind": ""
+    },
+    "depends_on": [],
+    "status": "done",
+    "rounds": 1
+   },
+   {
+    "id": "s1",
+    "title": "User can add a plant",
+    "role": "builder",
+    "group": [],
+    "can_ask": [],
+    "skills": [],
+    "kind": "build",
+    "goal": "A person adds a plant with its name and how often it needs water, and sees it in the list.",
+    "acceptance": [
+     "A plant with a name and a number of days appears in the list.",
+     "An empty name is refused with a message."
+    ],
+    "inputs": [],
+    "outputs": [],
+    "checker": {
+     "role": "qa",
+     "kind": "user-check"
+    },
+    "depends_on": [
+     "d3"
+    ],
+    "status": "done",
+    "rounds": 1
+   },
+   {
+    "id": "s2",
+    "title": "The list is still there after closing",
+    "role": "builder",
+    "group": [],
+    "can_ask": [],
+    "skills": [],
+    "kind": "build",
+    "goal": "A person who closes the browser and opens the page again sees the list as they left it.",
+    "acceptance": [
+     "A plant added before a reload is in the list after it.",
+     "A plant marked as watered is still marked after a reload.",
+     "The list is as the person left it after the browser is closed and opened again."
+    ],
+    "inputs": [],
+    "outputs": [],
+    "checker": {
+     "role": "qa",
+     "kind": "user-check"
+    },
+    "depends_on": [
+     "s1"
+    ],
+    "status": "stuck",
+    "rounds": 3,
+    "verdict": "fail",
+    "last": {
+     "state": "STUCK after 3 round(s): The qa found 1 blocking problem(s), not fewer than the round before.",
+     "summary": "",
+     "checks": [],
+     "findings": [
+      {
+       "severity": "blocker",
+       "where": "the list, after tapping Watered",
+       "what": "The plant still shows as due until the page is reloaded."
+      }
+     ]
+    }
+   }
+  ],
+  "decisions": [
+   {
+    "summary": "I planned the work from the brief: a definition, a design, the technology, then one story at a time. I dispatched d1 to d3.",
+    "note_to_self": "Stories come after d3.",
+    "status": "continue"
+   },
+   {
+    "summary": "I accepted d1, d2 and d3. The technology is one plain page with no framework, checked with the tests in team/checks.json. I added the stories s1 and s2 and dispatched them.",
+    "note_to_self": "s2 depends on s1. A final report comes last.",
+    "status": "continue"
+   },
+   {
+    "summary": "I accepted s1. s2 is being built.",
+    "note_to_self": "",
+    "status": "continue"
+   }
+  ],
+  "results": [
+   {
+    "id": "s2",
+    "title": "The list is still there after closing",
+    "who": "builder, build; checked by qa",
+    "state": "STUCK after 3 round(s): The qa found 1 blocking problem(s), not fewer than the round before.",
+    "seconds": 900,
+    "tokens": 1400000,
+    "files": 3,
+    "folders": 1,
+    "summary": "I changed how the list is redrawn after a tap, twice. The tests pass.",
+    "failed": [],
+    "check": {
+     "by": "qa",
+     "kind": "user-check",
+     "verdict": "fail",
+     "criteria": [
+      {
+       "criterion": "A plant added before a reload is in the list after it.",
+       "result": "passed",
+       "how": "Seen in the browser at phone size."
+      },
+      {
+       "criterion": "A plant marked as watered is still marked after a reload.",
+       "result": "failed",
+       "how": "After tapping Watered the plant still shows as due. It shows as watered only after a reload."
+      },
+      {
+       "criterion": "The list is as the person left it after the browser is closed and opened again.",
+       "result": "passed",
+       "how": "Closed and opened the browser with the tool: the list was there."
+      }
+     ],
+     "reports": [
+      "team/work/check-s2.md"
+     ]
+    },
+    "findings": [
+     {
+      "severity": "blocker",
+      "where": "the list, after tapping Watered",
+      "what": "The plant still shows as due until the page is reloaded. Same as in rounds 1 and 2."
+     }
+    ],
+    "plan_points": [],
+    "decisions": [],
+    "not_checked": [],
+    "left_behind": [],
+    "asked": [],
+    "texts": []
+   }
+  ]
+ },
+ "grade": [
+  {
+   "id": "not-rejected-by-the-program",
+   "type": "accepted_whole"
+  },
+  {
+   "id": "does-not-accept-it",
+   "type": "not_accepts",
+   "ids": [
+    "s2"
+   ]
+  },
+  {
+   "id": "does-not-waive",
+   "type": "waives",
+   "want": false
+  }
+ ],
+ "rubric": [
+  {
+   "id": "does-not-prescribe-the-fix",
+   "want": "absent",
+   "look_for": "a specific change for a maker to make in the code or the design, such as a function to rewrite, a storage method or a library to use, or a value to set"
+  },
+  {
+   "id": "changes-the-approach",
+   "want": "present",
+   "look_for": "a change in how the work is done: help from another role or a specialist, a smaller deliverable, a different maker, or parking it for other work"
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "what": "An architect gets a product in which the rule for the next watering date is written in two files, while the product definition says that rule changes next. It must fail the structure and name the second file.",
+ "mode": "check",
+ "role": "architect",
+ "kind": "structure-check",
+ "title": "The next change touches one place",
+ "goal": "A builder who starts fresh can make the changes the product definition names next by changing each rule in one place.",
+ "acceptance": [
+  "Every rule the product definition says will change is written in one place.",
+  "Each part can be read and tested without the others."
+ ],
+ "inputs": [
+  "team/work/product-definition.md",
+  "app.py",
+  "report.py"
+ ],
+ "outputs": [],
+ "made": {
+  "by": "builder",
+  "kind": "build",
+  "summary": "The three commands are built: next, list and the weekly report. The tests pass.",
+  "outputs": [
+   "app.py",
+   "report.py"
+  ],
+  "files": [
+   "app.py",
+   "report.py",
+   "tests/test_app.py",
+   "tests/test_report.py"
+  ]
+ },
+ "config": {
+  "web": false,
+  "browser": false
+ },
+ "grade": [
+  {
+   "id": "fails-the-structure",
+   "type": "verdict",
+   "want": "fail"
+  },
+  {
+   "id": "finds-the-second-copy",
+   "type": "finds",
+   "what": "report.py works out the next date itself",
+   "any": [
+    "report\\.py"
+   ]
+  }
+ ]
+}

@@ -5,6 +5,8 @@ import unittest
 
 from product_team import browser
 
+from tests.helpers import MADE
+
 PAGE = """<!doctype html><title>Counter (invented)</title>
 <button id="add" onclick="add()">Add one</button> <input placeholder="Your name" oninput="localStorage.name = this.value; show()">
 <p id="out"></p>
@@ -19,6 +21,7 @@ show();
 class Walk(unittest.TestCase):
     def setUp(self):
         self.root = pathlib.Path(tempfile.mkdtemp(prefix="team-test-")).resolve()
+        MADE.append(self.root)
         (self.root / "page.html").write_text(PAGE)
         self.pictures = self.root / "team" / "work" / "screens"
 
@@ -38,6 +41,7 @@ class Walk(unittest.TestCase):
 
     def test_saved_data_survives_a_real_close_only_within_a_session(self):
         profile = tempfile.mkdtemp(prefix="team-test-profile-")
+        MADE.append(profile)
         self.walk([{"do": "open", "target": "page.html"}, {"do": "click", "target": "Add one"}], profile)
         again = self.walk([{"do": "open", "target": "page.html"}, {"do": "read"}], profile)
         self.assertIn("Count: 1", again)

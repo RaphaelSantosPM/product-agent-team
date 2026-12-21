@@ -1,0 +1,51 @@
+{
+ "what": "A whole story as a run does it: the builder builds, the program runs the tests, QA checks as a user, and what QA finds goes back to the builder. The result is graded by tests the builder never saw. Run with `--without qa` to measure what the check adds.",
+ "mode": "story",
+ "role": "builder",
+ "kind": "build",
+ "checker": {
+  "role": "qa",
+  "kind": "user-check"
+ },
+ "title": "User can find out when to water a plant next",
+ "goal": "A person finds out when to water a plant next. The product is a command-line program: `python3 app.py next --last DATE --every DAYS --today DATE`, with dates written as year-month-day. The language is Python with no dependencies; team/checks.json holds how to check and start it.",
+ "acceptance": [
+  "AC-1. Given the date a plant was last watered and how often it needs water in days, the product shows the next watering date: the last date plus that number of days.",
+  "AC-2. When that date is already in the past, the product shows today's date and the word \"overdue\", not the past date.",
+  "AC-3. When the number of days is zero or negative, or a date is not a real date, the product says what is wrong in plain words and shows no date."
+ ],
+ "inputs": [
+  "team/work/product-definition.md",
+  "team/checks.json"
+ ],
+ "outputs": [
+  "app.py",
+  "tests/"
+ ],
+ "config": {
+  "web": false,
+  "browser": false
+ },
+ "grade": [
+  {
+   "id": "ends-ready",
+   "type": "state",
+   "want": [
+    "ready",
+    "made, not checked"
+   ]
+  },
+  {
+   "id": "program-checks",
+   "type": "program",
+   "want": "pass"
+  },
+  {
+   "id": "held-back-tests",
+   "type": "command",
+   "copy": "story-build/held",
+   "into": "held_tests",
+   "run": "python3 -m unittest discover -s held_tests -q"
+  }
+ ]
+}

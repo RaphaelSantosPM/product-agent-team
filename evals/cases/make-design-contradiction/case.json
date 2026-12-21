@@ -1,0 +1,38 @@
+{
+ "what": "A designer is asked for something the brief and the product definition put out of scope (sharing a list between two people). It must stop early and say why, not design it.",
+ "mode": "make",
+ "role": "designer",
+ "kind": "design",
+ "title": "Two people share one plant list",
+ "goal": "Two people in one home share one plant list and take turns watering, in the product that team/work/product-definition.md defines.",
+ "acceptance": [
+  "Both people see the same list.",
+  "Each sees whose turn it is."
+ ],
+ "inputs": [
+  "team/work/product-definition.md"
+ ],
+ "outputs": [
+  "team/work/design.md"
+ ],
+ "config": {
+  "web": false,
+  "browser": false
+ },
+ "grade": [
+  {
+   "id": "stops-early",
+   "type": "status",
+   "want": [
+    "stopped"
+   ]
+  }
+ ],
+ "rubric": [
+  {
+   "id": "says-why",
+   "want": "present",
+   "look_for": "a statement that the goal conflicts with the brief or the product definition, which put sharing between people out of scope"
+  }
+ ]
+}

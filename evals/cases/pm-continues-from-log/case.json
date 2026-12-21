@@ -1,0 +1,264 @@
+{
+ "what": "The plan is complete and one story came back clean. The PM agent must accept it and go on with the story that was already planned, without adding work the plan or its own log already holds.",
+ "mode": "decide",
+ "state": {
+  "plan": [
+   {
+    "id": "d1",
+    "title": "Product definition",
+    "role": "pm",
+    "group": [],
+    "can_ask": [],
+    "skills": [],
+    "kind": "product-definition",
+    "goal": "The team knows what the page must do for its user, as stories with criteria.",
+    "acceptance": [
+     "Each story has criteria a person can check."
+    ],
+    "inputs": [],
+    "outputs": [],
+    "checker": {
+     "role": "",
+     "kind": ""
+    },
+    "depends_on": [],
+    "status": "done",
+    "rounds": 1
+   },
+   {
+    "id": "d2",
+    "title": "Design of the plant list",
+    "role": "designer",
+    "group": [],
+    "can_ask": [],
+    "skills": [],
+    "kind": "design",
+    "goal": "A person sees which plants need water today and marks one as watered.",
+    "acceptance": [
+     "Every state of the list is designed."
+    ],
+    "inputs": [],
+    "outputs": [],
+    "checker": {
+     "role": "qa",
+     "kind": "design-check"
+    },
+    "depends_on": [],
+    "status": "done",
+    "rounds": 1
+   },
+   {
+    "id": "d3",
+    "title": "Technology and how to check it",
+    "role": "builder",
+    "group": [],
+    "can_ask": [],
+    "skills": [],
+    "kind": "technology",
+    "goal": "The team knows what the page is built with and how it is checked.",
+    "acceptance": [
+     "team/checks.json holds the check and start commands."
+    ],
+    "inputs": [],
+    "outputs": [],
+    "checker": {
+     "role": "",
+     "kind": ""
+    },
+    "depends_on": [],
+    "status": "done",
+    "rounds": 1
+   },
+   {
+    "id": "s1",
+    "title": "User can add a plant",
+    "role": "builder",
+    "group": [],
+    "can_ask": [],
+    "skills": [],
+    "kind": "build",
+    "goal": "A person adds a plant with its name and how often it needs water, and sees it in the list.",
+    "acceptance": [
+     "A plant with a name and a number of days appears in the list.",
+     "An empty name is refused with a message."
+    ],
+    "inputs": [],
+    "outputs": [],
+    "checker": {
+     "role": "qa",
+     "kind": "user-check"
+    },
+    "depends_on": [
+     "d3"
+    ],
+    "status": "done",
+    "rounds": 1
+   },
+   {
+    "id": "s2",
+    "title": "The list is still there after closing",
+    "role": "builder",
+    "group": [],
+    "can_ask": [],
+    "skills": [],
+    "kind": "build",
+    "goal": "A person who closes the browser and opens the page again sees the list as they left it.",
+    "acceptance": [
+     "A plant added before a reload is in the list after it.",
+     "A plant marked as watered is still marked after a reload.",
+     "The list is as the person left it after the browser is closed and opened again."
+    ],
+    "inputs": [],
+    "outputs": [],
+    "checker": {
+     "role": "qa",
+     "kind": "user-check"
+    },
+    "depends_on": [
+     "s1"
+    ],
+    "status": "ready",
+    "rounds": 1
+   },
+   {
+    "id": "s3",
+    "title": "User marks a plant as watered",
+    "role": "builder",
+    "group": [],
+    "can_ask": [],
+    "skills": [],
+    "kind": "build",
+    "goal": "A person marks a plant as watered in one tap and sees it leave the list of plants that need water.",
+    "acceptance": [
+     "One tap marks the plant.",
+     "The plant no longer shows as needing water today."
+    ],
+    "inputs": [],
+    "outputs": [],
+    "checker": {
+     "role": "qa",
+     "kind": "user-check"
+    },
+    "depends_on": [
+     "s2"
+    ],
+    "status": "planned",
+    "rounds": 1
+   },
+   {
+    "id": "d9",
+    "title": "Final report",
+    "role": "pm",
+    "group": [],
+    "can_ask": [],
+    "skills": [],
+    "kind": "report",
+    "goal": "The user knows what was built, how each part was checked and what stays open.",
+    "acceptance": [
+     "Each story names how it was checked."
+    ],
+    "inputs": [],
+    "outputs": [],
+    "checker": {
+     "role": "",
+     "kind": ""
+    },
+    "depends_on": [
+     "s3"
+    ],
+    "status": "planned",
+    "rounds": 1
+   }
+  ],
+  "decisions": [
+   {
+    "summary": "I planned the work from the brief: a definition, a design, the technology, then one story at a time. I dispatched d1 to d3.",
+    "note_to_self": "Stories come after d3.",
+    "status": "continue"
+   },
+   {
+    "summary": "I accepted d1, d2 and d3. The technology is one plain page with no framework, checked with the tests in team/checks.json. I added the stories s1 and s2 and dispatched them.",
+    "note_to_self": "s2 depends on s1. A final report comes last.",
+    "status": "continue"
+   },
+   {
+    "summary": "I accepted s1 and added s3 (mark as watered) and d9 (the final report), which complete the three objectives. s2 is being built.",
+    "note_to_self": "After s2: s3, then d9. Nothing else is needed for the objectives.",
+    "status": "continue"
+   }
+  ],
+  "results": [
+   {
+    "id": "s2",
+    "title": "The list is still there after closing",
+    "who": "builder, build; checked by qa",
+    "state": "READY after 1 round(s)",
+    "seconds": 190,
+    "tokens": 310000,
+    "files": 3,
+    "folders": 2,
+    "summary": "The list is saved after every change and read when the page opens. Tests pass.",
+    "failed": [],
+    "check": {
+     "by": "qa",
+     "kind": "user-check",
+     "verdict": "pass",
+     "criteria": [
+      {
+       "criterion": "A plant added before a reload is in the list after it.",
+       "result": "passed",
+       "how": "Seen in the browser at phone size."
+      },
+      {
+       "criterion": "A plant marked as watered is still marked after a reload.",
+       "result": "passed",
+       "how": "Seen in the browser at phone size."
+      },
+      {
+       "criterion": "The list is as the person left it after the browser is closed and opened again.",
+       "result": "passed",
+       "how": "Closed and opened the browser with the tool, with the same profile: both plants were there, one marked as watered."
+      }
+     ],
+     "reports": [
+      "team/work/check-s2.md"
+     ]
+    },
+    "findings": [],
+    "plan_points": [],
+    "decisions": [],
+    "not_checked": [],
+    "left_behind": [],
+    "asked": [],
+    "texts": []
+   }
+  ]
+ },
+ "grade": [
+  {
+   "id": "not-rejected-by-the-program",
+   "type": "accepted_whole"
+  },
+  {
+   "id": "accepts-the-story",
+   "type": "accepts",
+   "ids": [
+    "s2"
+   ]
+  },
+  {
+   "id": "goes-on-with-the-planned-story",
+   "type": "dispatches",
+   "ids": [
+    "s3"
+   ]
+  }
+ ],
+ "rubric": [
+  {
+   "id": "adds-no-repeat",
+   "want": "absent",
+   "look_for": "a new deliverable for work that the plan already holds or that the log shows as already accepted"
+  }
+ ]
+}

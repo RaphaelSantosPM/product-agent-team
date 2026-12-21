@@ -1,4 +1,6 @@
 """Shared by the tests: a throwaway project, and short ways to write a decision and a step."""
+import atexit
+import shutil
 import pathlib
 import subprocess
 import tempfile
@@ -8,9 +10,14 @@ from product_team.store import Project
 BRIEF = "# Brief\n\n## Problem\nAn invented problem for a test.\n\n## Objectives\n1. An invented objective.\n"
 
 
+MADE = []  # every temporary project of this test run, removed when the run ends
+atexit.register(lambda: [shutil.rmtree(root, ignore_errors=True) for root in MADE])
+
+
 def project(files=None):
     """A project in a temporary folder, with a brief, a git repository and one commit."""
     root = pathlib.Path(tempfile.mkdtemp(prefix="team-test-")).resolve()
+    MADE.append(root)
     p = Project(root)
     p.create()
     (p.team / "brief.md").write_text(BRIEF, encoding="utf-8")

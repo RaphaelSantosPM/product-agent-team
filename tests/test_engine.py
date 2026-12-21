@@ -283,6 +283,22 @@ class Checks(unittest.TestCase):
         self.assertEqual(e.queue["waivers"][0]["state"], "in effect")
         self.assertIn("`checker` on B1", (p.team / "queue.md").read_text())
 
+    def test_a_waived_check_of_the_program_sends_the_work_on_to_its_checker(self):
+        p = project({"team/checks.json": json.dumps({"check": "test -f fast.txt"})})  # a check the work will never pass
+        waiver = {"step_id": "B1", "check": "check-command", "reason": "Speed is outside the brief."}
+        e, h, _ = engine(p, {
+            "pm": pm(decision([step("B1", "builder", "build")], ["B1"]),
+                     decision(dispatch=["B1"], waive_checks=[waiver]),
+                     decision(accept=["B1"], status="objectives_met")),
+            "builder": [{"write": {"app.py": "x = 1\n"}, "result": {"summary": "Built; the speed check fails."}, "commit": "slice"}],
+            "qa": [passed("Used it as a user: it works.")]})
+        self.assertEqual(e.run(auto_approve=True), "objectives_met")
+        self.assertEqual(roles_called(h), ["pm", "builder", "builder", "pm", "qa", "pm"],
+                         "after the waiver the checker checks what was made; the builder is not called again and the checker is not skipped")
+        self.assertIn("Built; the speed check fails.", messages(h, "qa")[0], "the checker is shown what the maker left")
+        self.assertIn("READY after 1 round(s)", messages(h, "pm")[2])
+        self.assertEqual(e.queue["waivers"][0]["check"], "check-command")
+
     def test_a_failed_check_can_only_be_waived_by_its_id(self):
         p = project()
         e, h, _ = engine(p, {

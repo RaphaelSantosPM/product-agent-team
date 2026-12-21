@@ -49,6 +49,7 @@ class Engine:
         self.queue = project.load("queue", queues.empty())
         self.run_state = {**fresh_run(), **project.load("run", {})}
         self.defined = project.load("roles", {})
+        self.without = set()  # roles and skills taken out, for an eval that measures what each one adds
 
     # ------------------------------------------------------------ state
 
@@ -228,9 +229,9 @@ class Engine:
 
     def _role_call(self, step, role, kind, message_for, tag, loop, phase, can_ask):
         """One call to a role for this deliverable, with its tools, its sandbox and what it may ask."""
-        composed = roles.compose(role, kind, self.defined, step.get("skills", []) if phase == "make" else ())
+        composed = roles.compose(role, kind, self.defined, step.get("skills", []) if phase == "make" else (), self.without)
         ask = {n: {"summary": roles.summary(n, self.defined), "instructions": roles.compose(n, None, self.defined)["instructions"],
-                   **self.model_for(n)} for n in can_ask}
+                   **self.model_for(n)} for n in can_ask if n not in self.without}
         browser = "browser" in composed["tools"] and bool(self.config.get("browser"))
         tools = [t for t in composed["tools"] if t != "web" or self.config.get("web", True)]  # the user may keep the team off the web
         web = "web" in tools
@@ -316,11 +317,15 @@ class Engine:
         loop = step["loop"]
         if not loop:  # a new start; a loop that was interrupted is continued where it stopped
             loop = step["loop"] = fresh_loop()
-            if step["sent_back"]:
+            made = (step["last"] or {}).get("made")
+            if step.get("to_check") and made and plans.checked(step):
+                # A waiver cleared the checks of the program. What was made goes on to its checker, without a new round of making.
+                loop.update(phase="check", made={**made, "failed": []})
+            elif step["sent_back"]:
                 loop["feedback"] = {"from": "pm", "unmet": step["sent_back"]}
             elif step["status"] in ("stuck", "stopped") and step["last"]:
-                loop["feedback"] = {"from": "earlier", **step["last"]}
-            step.update(sent_back="", failed_checks=[], verdict="", criteria=[])
+                loop["feedback"] = {"from": "earlier", **{k: v for k, v in step["last"].items() if k != "made"}}
+            step.update(sent_back="", failed_checks=[], verdict="", criteria=[], to_check=False)
         step["status"] = "running"
         self.save()
         self.say(f"  {step['id']} ({prompts.who(step)}) started.")
@@ -394,7 +399,9 @@ class Engine:
                                "reports": made.get("outputs", [])}
         step.update(status=status, rounds=step["rounds"] + rounds, loop=None, failed_checks=[c["id"] for c in failed],
                     last={"state": words, "summary": made.get("summary", ""), "checks": failed,
-                          "findings": [f for f in findings if f["severity"] in BLOCKING]},
+                          "findings": [f for f in findings if f["severity"] in BLOCKING],
+                          # what its checker would be shown, should a waiver send it on to the check
+                          "made": {k: made.get(k) for k in ("summary", "outputs", "files", "verdict", "criteria", "findings")} if made else None},
                     # what the record of the run, and so the final report, says about this piece of work
                     kept={"summary": made.get("summary", ""), "checked_by": (record["check"] or {}).get("by", ""),
                           "not_checked": loop["not_checked"], "choices": loop["decisions"], "plan_points": loop["plan_points"],
