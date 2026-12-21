@@ -500,7 +500,7 @@ def summary(results, options):
             c["failed"]["the call"] = c["failed"].get("the call", 0) + 1
     for c in cases.values():
         c["cost"], c["seconds"] = round(c["cost"], 4), round(c["seconds"], 1)
-    return {"date": datetime.date.today().isoformat(), "repeat": options.get("repeat", 1), "models": options["models"],
+    return {"date": datetime.date.today().isoformat(), "models": options["models"],
             "without": sorted(options.get("without") or ()), "cases": cases,
             "cost": round(sum(c["cost"] for c in cases.values()), 2)}
 
