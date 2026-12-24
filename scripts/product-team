@@ -1,0 +1,17 @@
+#!/bin/sh
+# Starts the product team's program with a Python that can run it.
+# There is nothing to install: the program is the folder this file is in.
+self=$0
+while [ -L "$self" ]; do
+  target=$(readlink "$self")
+  case $target in /*) self=$target ;; *) self=$(dirname -- "$self")/$target ;; esac
+done
+here=$(CDPATH= cd -- "$(dirname -- "$self")/.." && pwd -P)
+for python in python3 python; do
+  if command -v "$python" >/dev/null 2>&1 && "$python" -c 'import sys; sys.exit(sys.version_info < (3, 9))' 2>/dev/null; then
+    PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}" exec "$python" -m product_team "$@"
+  fi
+done
+echo "The product team needs Python 3.9 or newer, and none was found on this machine." >&2
+echo "Install it from https://www.python.org/downloads/ and try again." >&2
+exit 1

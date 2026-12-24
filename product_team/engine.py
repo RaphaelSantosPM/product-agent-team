@@ -16,7 +16,7 @@ import pathlib
 import threading
 import time
 
-from . import checks, plan as plans, prompts, queues, render, roles
+from . import checks, guard, plan as plans, prompts, queues, render, roles
 from .harness import Call
 
 STUCK = 5  # decisions in a row that the program rejected whole, after which the run stops and says so
@@ -28,7 +28,8 @@ DECISION_KEYS = {"summary": "", "define_roles": [], "add_deliverables": [], "acc
 
 def fresh_run():
     return {"status": "new", "approved": False, "final": "", "decision_n": 0, "call_n": 0, "pending": [],
-            "results": [], "news": [], "rejected": [], "rejected_in_a_row": 0, "known_tests": [], "no_progress": 0, "note": ""}
+            "results": [], "news": [], "rejected": [], "rejected_in_a_row": 0, "known_tests": [], "no_progress": 0, "note": "",
+            "replies_taken": 0}
 
 
 def fresh_loop():
@@ -53,8 +54,16 @@ class Engine:
 
     # ------------------------------------------------------------ state
 
+    def take_replies(self):
+        """Bring in what the user said from a command since the last time. The run is the only writer of the waiting list."""
+        replies = self.project.replies()
+        if len(replies) > self.run_state["replies_taken"]:
+            queues.apply_replies(self.queue, replies[self.run_state["replies_taken"]:])
+            self.run_state["replies_taken"] = len(replies)
+
     def save(self):
         p = self.project
+        self.take_replies()
         p.save("plan", self.plan)
         p.save("queue", self.queue)
         p.save("run", self.run_state)
@@ -78,6 +87,13 @@ class Engine:
     def known_roles(self):
         return set(plans.CORE_ROLES) | set(roles.library()) | set(self.defined)
 
+    def limits_for(self, writes, kind=""):
+        """What a role may read, write and reach in one call. `writes` is notes, checks, project, or none."""
+        rules = checks.write_rules(writes, kind, checks.protected_patterns(self.project.check_commands()))
+        c = self.config
+        return guard.limits(self.project.root, rules, may_read=c.get("may_read", []), hide=c.get("hide_also", []),
+                            pass_env=c.get("pass_env", []))
+
     # ------------------------------------------------------------ one call, recorded
 
     def call(self, call, tag, loop=None, **labels):
@@ -89,10 +105,16 @@ class Engine:
                 number = self.run_state["call_n"]
             call.record = str(self.project.call_folder(number, tag))
             out = self.harness.call(call)
+            self.project.keep_call(call.record, call, out)
             with self.lock:
+                tools = {}
+                for a in out.actions:
+                    tools[a["tool"]] = tools.get(a["tool"], 0) + 1
                 self.project.event(
                     "call", number=number, ok=out.ok, error=out.error[:300], error_kind=out.error_kind,
                     cost_usd=out.cost, duration_s=round(out.seconds, 1), turns=out.turns, record=call.record, **labels,
+                    tools=tools, tool_chars=sum(a.get("chars") or 0 for a in out.actions),
+                    stopped=sum(not a["ok"] for a in out.actions),
                     **{"gen_ai.operation.name": "invoke_agent", "gen_ai.agent.name": call.role,
                        "gen_ai.request.model": call.model, "gen_ai.response.model": out.model, "effort": call.effort,
                        "gen_ai.usage.input_tokens": out.tokens_total_in, "gen_ai.usage.output_tokens": out.tokens_out,
@@ -100,6 +122,10 @@ class Engine:
                        "gen_ai.usage.cache_creation.input_tokens": out.cache_write})
                 for side in out.side_calls:
                     self.project.event("side_call", during=number, **labels, **side)
+                for a in out.actions:
+                    if not a["ok"]:  # what the guard stopped, with the reason the role was given
+                        self.project.event("stopped", during=number, role=call.role, tool=a["tool"], target=a["target"][:200],
+                                           why=a["why"][:300], **labels)
                 if loop is not None:  # what this deliverable has used so far
                     loop["tokens"] += out.tokens_total_in + out.tokens_out + sum(
                         (s.get("tokens_in") or 0) + (s.get("tokens_out") or 0) for s in out.side_calls)
@@ -123,6 +149,7 @@ class Engine:
     def decide(self):
         """Ask the PM agent what happens next and apply it. Returns False if the PM agent could not be reached."""
         run = self.run_state
+        self.take_replies()
         run["news"] += queues.news_for_pm(self.queue)
         message = prompts.pm_message(
             self.project.brief(), self.plan, self.project.decisions(), run["results"], run["news"],
@@ -174,7 +201,8 @@ class Engine:
         for q in result.get("questions", []):
             queues.add_question(self.queue, q["question"], q["working_assumption"], source)
         for o in result.get("outbox", []):
-            queues.add_outbox(self.queue, o["action"], o["why"], source)
+            item = queues.add_outbox(self.queue, o["action"], o["why"], source, o.get("command", ""), o.get("undo", ""))
+            item["about"] = guard.describe(item["command"]) if item["command"] else []
 
     def _after(self, step, loop, result, writes, since, error, phase):
         """Run the program's own checks after a call, log them, and commit what the role left."""
@@ -200,7 +228,8 @@ class Engine:
             call = Call(role=role, instructions=composed["instructions"],
                         message=prompts.group_message(step, role, round_number, views), workdir=str(self.project.root),
                         schema=roles.schema("view" if round_number == 1 else "response"),
-                        tools=[t for t in composed["tools"] if t in ("read", "search")], sandbox=False, **self.model_for(role))
+                        tools=[t for t in composed["tools"] if t in ("read", "search")], sandbox=False,
+                        limits=self.limits_for("none"), **self.model_for(role))
             return self.call(call, f"{step['id']}-round{round_number}-{role}", loop, step_id=step["id"], round=round_number, phase="group")
 
         folder = self.project.work / step["id"]
@@ -241,7 +270,7 @@ class Engine:
         call = Call(role=role, instructions=composed["instructions"], message=message, workdir=str(self.project.root),
                     schema=roles.schema("role-result"), tools=tools, sandbox=bool(self.config.get("sandbox", True)),
                     network_hosts=self.config.get("network_hosts", []), can_ask=ask, browser=browser, sources=web,
-                    **self.model_for(role))
+                    limits=self.limits_for(composed["writes"], kind), **self.model_for(role))
         out = self.call(call, tag, loop, step_id=step["id"], round=loop["round"], phase=phase)
         self._keep_copies(out.side_calls)
         loop["asked"] += [s["asked"] for s in out.side_calls if s.get("tool") == "ask"]
@@ -431,6 +460,7 @@ class Engine:
         for step in self.plan.values():  # one that was in flight when the last run ended goes on from its last saved call
             if step["status"] == "running":
                 step["status"] = "planned"
+        self.take_replies()
         if run["final"] and queues.has_news(self.queue):
             run["final"] = ""  # the user replied: the PM agent decides again
         run["status"], run["note"], run["rejected_in_a_row"] = "running", "", 0

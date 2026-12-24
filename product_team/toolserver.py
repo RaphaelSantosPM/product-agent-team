@@ -111,6 +111,7 @@ def ask(role, question):
                  f"(see 'When you are asked' in your rules). You can read the project's files. You change nothing.\n\n"
                  f"## Question\n{question}\n"),
         model=spec.get("model", ""), effort=spec.get("effort", ""), sandbox=False, timeout=900,
+        limits={**CONFIG["limits"], "only": []} if CONFIG.get("limits") else None,  # it reads the project and writes nothing
         record=str(pathlib.Path(CONFIG["record"]) / f"ask-{asked}-{role}"))
     options = {"command": CONFIG["command"]} if CONFIG.get("command") else {}
     out = harness.load(CONFIG["harness"], **options).call(call)

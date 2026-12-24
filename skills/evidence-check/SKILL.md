@@ -1,6 +1,8 @@
 ---
 name: evidence-check
 description: How to check someone else's findings against their sources. Use when you audit evidence records you did not write.
+disable-model-invocation: true
+user-invocable: false
 ---
 
 # Checking findings against their sources

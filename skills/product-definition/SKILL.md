@@ -1,6 +1,8 @@
 ---
 name: product-definition
 description: How to turn a brief into a short product definition with testable acceptance criteria and a way to measure each goal. Use before anything is designed or built, and when a brief changes an existing product.
+disable-model-invocation: true
+user-invocable: false
 ---
 
 # Product definition

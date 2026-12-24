@@ -1,6 +1,8 @@
 ---
 name: final-report
 description: How to write the report the user reads when a run ends. Use when the work is accepted and the user needs to know what was done, how it was checked, what was decided in their name and what is left for them.
+disable-model-invocation: true
+user-invocable: false
 ---
 
 # The final report

@@ -50,6 +50,13 @@ DEFAULT_CONFIG = {
     # (for downloads and installs). The brief conversation proposes them and the user approves.
     "sandbox": True,
     "network_hosts": [],
+    # What a role may see beyond the project. A role's shell cannot read your own folders (Documents, Desktop, Downloads
+    # and the like) or key files; `hide_also` adds folders to that. `may_read` names folders outside the project that roles
+    # may read, such as material for research. Variables whose names look like secrets are not passed to a role;
+    # `pass_env` names the ones a build needs.
+    "may_read": [],
+    "hide_also": [],
+    "pass_env": [],
     # Let roles search the web and read public pages: research, a design system's documents, a library's manual.
     "web": True,
     # Let QA and the builder open the product in a real browser.
@@ -144,6 +151,16 @@ class Project:
         with open(path, "a", encoding="utf-8") as f:
             f.write(f"{head}\n- {datetime.date.today().isoformat()}, after decision {decision_n}: {text}\n")
 
+    def add_reply(self, **reply):
+        """What the user said from a command: a reply to a waiting item, or a comment. Only ever added to; the run reads it."""
+        self.state.mkdir(parents=True, exist_ok=True)
+        with open(self.state / "replies.jsonl", "a", encoding="utf-8") as f:
+            f.write(json.dumps({"ts": now(), **reply}) + "\n")
+
+    def replies(self):
+        path = self.state / "replies.jsonl"
+        return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()] if path.is_file() else []
+
     def add_decision(self, decision):
         self.state.mkdir(parents=True, exist_ok=True)
         with open(self.state / "decisions.jsonl", "a", encoding="utf-8") as f:
@@ -164,6 +181,14 @@ class Project:
         folder = self.calls / f"{number:04d}-{tag}"
         folder.mkdir(parents=True, exist_ok=True)
         return folder
+
+    def keep_call(self, folder, call, out):
+        """What one call was given and what came back, in the same form whatever harness made it. The viewer reads these."""
+        folder = pathlib.Path(folder)
+        if not (folder / "prompt.md").is_file():
+            (folder / "prompt.md").write_text(f"# Instructions\n\n{call.instructions}\n\n# Message\n\n{call.message}\n", encoding="utf-8")
+        self._write(folder / "outcome.json", json.dumps({"ok": out.ok, "error": out.error, "result": out.result, "text": out.text,
+                                                         "actions": out.actions}, indent=1) + "\n")
 
     def stop_requested(self):
         return (self.state / "stop").exists()

@@ -41,9 +41,12 @@ def add_waiver(queue, step_id, check, reason):
                                    "state": "in effect", "answer": "", "told_pm": False})
 
 
-def add_outbox(queue, action, why, source):
-    """Something that must leave the machine. Nothing happens until the user approves it."""
-    return _add(queue, "outbox", {"action": action, "why": why, "from": source,
+def add_outbox(queue, action, why, source, command="", undo=""):
+    """Something that must leave the machine. Nothing happens until the user approves it.
+
+    With a command, approving runs exactly that command. Without one, it is for the user to do by hand.
+    """
+    return _add(queue, "outbox", {"action": action, "why": why, "command": command.strip(), "undo": undo, "from": source,
                                   "state": "open", "answer": "", "told_pm": False})
 
 
@@ -60,8 +63,22 @@ def find(queue, item_id):
     return None, None
 
 
+def apply_replies(queue, replies):
+    """Apply what the user said, in order: replies to items, and comments.
+
+    The user's commands only add lines to a list of replies, and the run alone changes the waiting
+    list. Two programs never write the same file, so a reply typed while the team works is not lost.
+    """
+    for r in replies:
+        if "comment" in r:
+            add_comment(queue, r["comment"])
+        else:
+            reply(queue, r["id"], r["state"], r.get("text", ""))
+
+
 def reply(queue, item_id, state, text=""):
-    """Record the user's reply: 'answered', 'approved' or 'denied'. Returns the item, or None."""
+    """Record the user's reply: 'answered', 'approved' or 'denied', or for an outbox item that was carried
+    out, 'done' or 'failed' with what happened. Returns the item, or None."""
     kind, item = find(queue, item_id)
     if not item:
         return None
@@ -81,6 +98,9 @@ def news_for_pm(queue):
             elif item["state"] == "answered":
                 subject = item.get("question") or item.get("proposal") or item.get("action")
                 lines.append(f"The user answered {item['id']} ({subject}): {item['answer']}")
+            elif item["state"] in ("done", "failed"):
+                how = "and it was carried out" if item["state"] == "done" else "but carrying it out failed"
+                lines.append(f"The user approved {item['id']} ({item.get('action')}), {how}. {item['answer']}")
             elif item["state"] in ("approved", "denied"):
                 subject = item.get("proposal") or item.get("action") or f"the waiver of {item.get('check')} on {item.get('step_id')}"
                 lines.append(f"The user {item['state']} {item['id']} ({subject})" + (f": {item['answer']}" if item["answer"] else "."))
@@ -92,7 +112,7 @@ def news_for_pm(queue):
 
 def has_news(queue):
     """True if the user said or replied something the PM agent has not been told yet."""
-    return any(not item["told_pm"] and item["state"] in ("said", "answered", "approved", "denied")
+    return any(not item["told_pm"] and item["state"] in ("said", "answered", "approved", "denied", "done", "failed")
                for kind in KINDS for item in queue[kind])
 
 

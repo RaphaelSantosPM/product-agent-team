@@ -1,0 +1,13 @@
+{
+  "name": "product-team",
+  "version": "0.1.0",
+  "description": "A team of agents that takes a brief from discovery to a built and checked product, and works for hours without you. You approve the plan and anything that leaves your machine.",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/RaphaelSantosPM/product-agent-team",
+  "skills": [
+    "./clients/claude-code/skills/"
+  ],
+  "author": {
+    "name": "RaphaelSantosPM"
+  }
+}

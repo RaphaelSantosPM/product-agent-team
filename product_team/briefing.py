@@ -26,7 +26,7 @@ def turn(state, said, call, workdir, template, model):
         state["asked"] = []
     elif said:
         state["draft"] = (state["draft"] + "\n\n" + said).strip()
-    out = call(Call(role="pm", instructions=PLANNER + roles.skill("brief"), workdir=str(workdir),
+    out = call(Call(role="pm", instructions=PLANNER + roles.skill("brief-conversation"), workdir=str(workdir),
                     message=prompts.brief_message(state["draft"], state["exchanges"], template),
                     schema=roles.schema("brief"), tools=[], sandbox=False, **model),
                f"brief-{len(state['exchanges']) + 1}")

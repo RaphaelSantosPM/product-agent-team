@@ -1,6 +1,8 @@
 ---
 name: evidence-records
 description: How to write down what is known so that someone else, or a script, can check it. Use whenever you record a finding, an assumption or an open question, or read records someone else wrote.
+disable-model-invocation: true
+user-invocable: false
 ---
 
 # Evidence records

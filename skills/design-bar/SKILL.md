@@ -1,6 +1,8 @@
 ---
 name: design-bar
 description: What good looks like for a design, as lines that can be answered yes or no. Use when you design something a person will go through, and when you review such a design.
+disable-model-invocation: true
+user-invocable: false
 ---
 
 # What good looks like for a design

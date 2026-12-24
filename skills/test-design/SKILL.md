@@ -1,6 +1,7 @@
 ---
 name: test-design
-description: How to design a test of a belief so that its result cannot be argued away afterwards. Use when the team or the user will test an assumption: desk research, a technical trial, a mock shown to people, a pilot.
+description: "How to design a test of a belief so that its result cannot be argued away afterwards. Use when the team or the user will test an assumption: desk research, a technical trial, a mock shown to people, a pilot."
+disable-model-invocation: true
 ---
 
 # Designing a test

@@ -400,6 +400,59 @@ class Teamwork(unittest.TestCase):
         e2.run()
         self.assertIn("The user answered Q1 (Which language?): Portuguese.", messages(h2, "pm")[0])
 
+    def test_a_reply_typed_while_the_team_works_is_not_lost(self):
+        p = project()
+        question = {"question": "Which language?", "working_assumption": "English."}
+        e, h, _ = engine(p, {"pm": pm(decision([step("S1")], ["S1"]), DONE),
+                             "designer": [{"result": {"summary": "Done.", "questions": [question]}}]})
+        self.assertEqual(e.run(auto_approve=True), "all_waiting")
+        # What the `answer` and `comment` commands do, while this run still holds the waiting list in memory.
+        p.add_reply(id="Q1", state="answered", text="Portuguese.")
+        p.add_reply(comment="Keep it short.")
+        e.save()  # any save of the run, such as the end of a step
+        self.assertEqual(p.load("queue", None)["questions"][0]["answer"], "Portuguese.", "the run's save kept the reply")
+        e.run()
+        self.assertIn("The user answered Q1 (Which language?): Portuguese.", messages(h, "pm")[-1])
+        self.assertIn("The user said: Keep it short.", messages(h, "pm")[-1])
+        e.save()
+        self.assertEqual(len(e.queue["comments"]), 1, "a reply is brought in once")
+
+    def test_what_must_leave_the_machine_waits_with_its_exact_command_and_the_pm_agent_hears_what_happened(self):
+        p = project()
+        item = {"action": "Publish the page to the test site.", "why": "To test with people.",
+                "command": "npx vercel deploy --yes", "undo": "Remove the deployment in the site's dashboard."}
+        e, h, _ = engine(p, {"pm": pm(decision([step("S1")], ["S1"]), DONE),
+                             "designer": [{"result": {"summary": "Done.", "outbox": [item]}}]})
+        e.run(auto_approve=True)
+        waiting = e.queue["outbox"][0]
+        self.assertEqual((waiting["state"], waiting["command"], waiting["undo"]), ("open", "npx vercel deploy --yes", item["undo"]))
+        self.assertEqual(waiting["about"], ["`vercel` deploys to an outside service."], "the program says what it can tell about the command")
+        page = (p.team / "queue.md").read_text()
+        self.assertIn("Command: `npx vercel deploy --yes`", page)
+        self.assertIn("runs exactly that command on your machine", page)
+        self.assertFalse(any(c.role == "designer" and "vercel" in c.message for c in h.calls))
+        p.add_reply(id="O1", state="done", text="The command `npx vercel deploy --yes` ended with code 0 after 12 seconds.")
+        e.run()
+        self.assertIn("The user approved O1 (Publish the page to the test site.), and it was carried out. The command", messages(h, "pm")[-1])
+
+    def test_every_call_with_tools_carries_its_limits_and_what_the_guard_stopped_is_recorded(self):
+        p = project(BUILDABLE)
+        stopped = {"tool": "shell", "target": "git push", "ok": False, "why": "`git push` sends the repository to another machine.", "chars": None, "ms": None}
+        read = {"tool": "read", "target": "app/list.py", "ok": True, "why": "", "chars": 1200, "ms": 2}
+        e, h, _ = engine(p, {"pm": pm(decision([step("B1", "builder", "build", checker="qa")], ["B1"]), DONE),
+                             "builder": [{"result": {"summary": "Built."}, "actions": [read, read, stopped]}], "qa": [passed()]})
+        e.run(auto_approve=True)
+        builder, qa = [c for c in h.calls if c.role == "builder"][0], [c for c in h.calls if c.role == "qa"][0]
+        self.assertIsNone(builder.limits["only"], "the builder may change the product")
+        self.assertIn("team/checks.json", [pattern for pattern, _ in builder.limits["never"]], "but not the check commands")
+        self.assertIn("team/work/*", qa.limits["only"])
+        self.assertNotIn("team/checks.json", [pattern for pattern, _ in qa.limits["never"]], "which belong to QA")
+        self.assertIsNone([c for c in h.calls if c.role == "pm"][0].limits, "a decision has no tools, so nothing to limit")
+        call = [ev for ev in p.events() if ev["event"] == "call" and ev["gen_ai.agent.name"] == "builder"][0]
+        self.assertEqual((call["tools"], call["tool_chars"], call["stopped"]), ({"read": 2, "shell": 1}, 2400, 1))
+        event = [ev for ev in p.events() if ev["event"] == "stopped"][0]
+        self.assertEqual((event["role"], event["tool"], event["target"], event["step_id"]), ("builder", "shell", "git push", "B1"))
+
     def test_each_story_reports_what_it_used_and_how_much_it_touched(self):
         p = project(BUILDABLE)
         e, h, _ = engine(p, {"pm": pm(decision([step("B1", "builder", "build")], ["B1"]), DONE),

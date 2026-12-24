@@ -1,6 +1,8 @@
 ---
-name: brief
+name: brief-conversation
 description: How to build a brief with the user before a run. Read what they wrote, ask the few questions whose answers would change the plan, and write the brief with what stays assumed. Use when the user starts a new piece of work for the team.
+disable-model-invocation: true
+user-invocable: false
 ---
 
 # Building the brief with the user

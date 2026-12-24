@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Run of the product team</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-1: #ffffff; --surface-2: #f6f6f6; --line: #e2e2e2;
+  --text-primary: #191919; --text-secondary: #666666;
+  --series-1: #257de0; --track: #efefef;
+  --good: #0aac23; --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d;
+}
+@media (prefers-color-scheme: dark) {
+  .viz-root {
+    color-scheme: dark;
+    --surface-1: #191919; --surface-2: #242424; --line: #383838;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --series-1: #338ced; --track: #2e2e2e;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root { background: var(--surface-1); color: var(--text-primary); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100vh; }
+main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 80px; }
+h1 { font-size: 22px; margin: 0 0 2px; font-weight: 650; }
+h2 { font-size: 16px; margin: 40px 0 4px; font-weight: 650; }
+h3 { font-size: 13px; margin: 0 0 8px; font-weight: 600; }
+p.lead { margin: 0 0 12px; color: var(--text-secondary); max-width: 78ch; }
+.status { font-size: 15px; margin: 6px 0 2px; }
+.meta { color: var(--text-secondary); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 18px; }
+.tile { background: var(--surface-2); border-radius: 8px; padding: 12px 14px; }
+.tile .label { color: var(--text-secondary); font-size: 12px; }
+.tile .value { font-size: 24px; font-weight: 650; letter-spacing: -0.01em; }
+.tile .note { color: var(--text-secondary); font-size: 12px; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0 12px; }
+.filters label { color: var(--text-secondary); font-size: 12px; display: inline-flex; gap: 6px; align-items: center; }
+select, button { font: inherit; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; background: var(--surface-1); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface-2); font-weight: 600; }
+.three { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px 28px; }
+.bars .row { display: grid; grid-template-columns: minmax(96px, 42%) 1fr 64px; gap: 10px; align-items: center; padding: 3px 0; border-radius: 4px; outline-offset: 2px; }
+.bars .row:hover, .bars .row:focus { background: var(--surface-2); }
+.bars .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bars .track { height: 12px; position: relative; }
+.bars .bar { position: absolute; left: 0; top: 0; bottom: 0; background: var(--series-1); border-radius: 0 4px 4px 0; min-width: 2px; }
+.bars .num { text-align: right; font-variant-numeric: tabular-nums; }
+.empty { color: var(--text-secondary); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--text-secondary); font-weight: 500; font-size: 12px; white-space: nowrap; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+table.tight td, table.tight th { white-space: nowrap; }
+table.tight tr.detail td { white-space: normal; }
+td.wide { min-width: 220px; }
+tr.pick { cursor: pointer; }
+tr.pick:hover td { background: var(--surface-2); }
+.chip { white-space: nowrap; }
+.chip .icon { display: inline-block; width: 1.1em; font-weight: 700; }
+.good .icon { color: var(--good); } .warn .icon { color: var(--serious); } .bad .icon { color: var(--critical); } .plain .icon { color: var(--text-secondary); }
+.detail td { background: var(--surface-2); padding: 12px 14px; }
+.detail h3 { margin-top: 12px; } .detail h3:first-child { margin-top: 0; }
+pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; max-height: 420px; overflow: auto; background: var(--surface-1); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+details summary { cursor: pointer; color: var(--text-secondary); margin: 8px 0 6px; }
+ul.plain { margin: 0; padding-left: 18px; }
+#tip { position: fixed; z-index: 10; pointer-events: none; background: var(--text-primary); color: var(--surface-1); border-radius: 6px; padding: 7px 10px; font-size: 12px; max-width: 320px; display: none; }
+#tip strong { display: block; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<main id="app"></main>
+<div id="tip" role="status"></div>
+</div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+"use strict";
+// Every text below comes from a run: from a role, a web page it read, or the user. It is put on the page as text only.
+const D = JSON.parse(document.getElementById("data").textContent);
+const app = document.getElementById("app"), tip = document.getElementById("tip");
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = String(text); return n; };
+const add = (parent, ...kids) => { kids.forEach(k => k && parent.appendChild(k)); return parent; };
+const money = v => "$" + (v >= 100 ? v.toFixed(0) : v.toFixed(2));
+const count = v => v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1) + "M" : v >= 1e4 ? Math.round(v / 1e3) + "k" : v >= 1e3 ? (v / 1e3).toFixed(1) + "k" : String(Math.round(v));
+const time = s => s >= 3600 ? (s / 3600).toFixed(1) + " h" : s >= 90 ? (s / 60).toFixed(1) + " min" : Math.round(s) + " s";
+const MEASURES = { cost: ["Cost", money], tokens: ["Tokens", count], seconds: ["Time", time] };
+let measure = "cost";
+
+function section(title, lead) { const s = el("section"); add(s, el("h2", "", title)); if (lead) add(s, el("p", "lead", lead)); return add(app, s) && s; }
+function showTip(node, strong, lines) {
+  const show = ev => { tip.textContent = ""; add(tip, el("strong", "", strong)); lines.forEach(l => add(tip, el("div", "", l)));
+    tip.style.display = "block"; const r = node.getBoundingClientRect();
+    tip.style.left = Math.min(r.left + 120, window.innerWidth - 340) + "px"; tip.style.top = (r.bottom + 6) + "px"; };
+  const hide = () => { tip.style.display = "none"; };
+  node.addEventListener("mouseenter", show); node.addEventListener("focus", show);
+  node.addEventListener("mouseleave", hide); node.addEventListener("blur", hide);
+}
+function chip(kind, icon, label) { const c = el("span", "chip " + kind); add(c, el("span", "icon", icon), el("span", "", label)); return c; }
+const STORY = { done: ["good", "✓", "accepted"], ready: ["plain", "◐", "passed, waits for acceptance"], running: ["plain", "●", "in progress"],
+  planned: ["plain", "○", "planned"], stuck: ["bad", "✕", "stuck"], stopped: ["warn", "■", "stopped early"], parked: ["plain", "‖", "set aside"], dropped: ["plain", "–", "dropped"] };
+function table(heads, rows, empty) {
+  if (!rows.length) return el("p", "empty", empty || "None.");
+  const t = el("table"), hr = el("tr");
+  heads.forEach(h => add(hr, el("th", h.num ? "num" : "", h.label)));
+  add(t, add(el("thead"), hr));
+  const body = el("tbody");
+  rows.forEach(r => { const tr = el("tr"); heads.forEach(h => { const td = el("td", (h.num ? "num " : "") + (h.wide ? "wide" : "")); const v = h.get(r);
+    if (v instanceof Node) add(td, v); else td.textContent = v === undefined || v === null ? "" : String(v); add(tr, td); }); add(body, tr); });
+  add(t, body); const wrap = el("div", "scroll"); return add(wrap, t);
+}
+function bars(title, rows, host) {
+  const box = el("div", "bars"); add(box, el("h3", "", title));
+  const [, fmt] = MEASURES[measure], shown = rows.filter(r => r[measure] > 0), top = Math.max(...shown.map(r => r[measure]), 0);
+  if (!shown.length) add(box, el("p", "empty", "Nothing recorded yet."));
+  shown.slice().sort((a, b) => b[measure] - a[measure]).forEach(r => {
+    const row = el("div", "row"); row.tabIndex = 0;
+    const track = el("div", "track"), bar = el("div", "bar"); bar.style.width = (top ? r[measure] / top * 100 : 0) + "%";
+    const name = el("div", "name", r.name); name.title = r.name;
+    add(row, name, add(track, bar), el("div", "num", fmt(r[measure])));
+    row.setAttribute("aria-label", r.name + ": " + fmt(r[measure]));
+    showTip(row, fmt(r[measure]) + " · " + r.name, [money(r.cost) + " at list prices", count(r.tokens) + " tokens read and written", time(r.seconds) + " in " + r.calls + " call(s)"]);
+    add(box, row);
+  });
+  return add(host, box);
+}
+
+// ---- the head
+const T = D.totals;
+add(app, el("h1", "", D.name ? "Run of the product team: " + D.name : "Run of the product team"));
+add(app, el("div", "status", D.status || ""));
+if (D.note) add(app, el("div", "meta", D.note));
+add(app, el("div", "meta", "This page was written on " + D.written + " from what the run recorded" + (D.first ? ", which starts at " + D.first.replace("T", " ").slice(0, 16) + " and ends at " + D.last.replace("T", " ").slice(0, 16) + " (UTC)." : ".") + " Run the view command again for a newer one."));
+const tiles = el("div", "tiles");
+[["Cost at list prices", money(T.cost), "what the calls would cost by the price list; on a subscription it is weight, not a bill"],
+ ["Tokens read", count(T["in"]), T["in"] ? Math.round(T.cached / T["in"] * 100) + "% read again from the cache" : ""],
+ ["Tokens written", count(T.out), "by all roles"],
+ ["Time in calls", time(T.seconds), T.calls + " calls, " + T.failed + " failed"],
+ ["Stories and deliverables", T.accepted + " of " + T.stories, "accepted by the PM agent, in " + T.decisions + " decisions"],
+ ["Checks of the program", (T.checks - T.checks_failed - T.checks_waived) + " of " + T.checks, "passed; " + T.checks_failed + " failed, " + T.checks_waived + " waived"],
+ ["Waiting for you", String(T.waiting), "questions, waivers, scope and outbox"],
+ ["Stopped by the guard", String(T.stopped), "actions a role tried and may not do"]]
+  .forEach(([label, value, note]) => add(tiles, add(el("div", "tile"), el("div", "label", label), el("div", "value", value), el("div", "note", note))));
+add(app, tiles);
+
+// ---- where it went
+const went = section("Where it went", "The same run cut three ways: by role, by kind of work, and by story or deliverable. Each bar is the sum of the calls in that group. Choose what to measure; hover a bar for the other two measures.");
+const row = el("div", "filters"), seg = el("div", "seg"), host = el("div", "three");
+Object.entries(MEASURES).forEach(([key, [label]]) => { const b = el("button", "", label); b.setAttribute("aria-pressed", String(key === measure));
+  b.addEventListener("click", () => { measure = key; [...seg.children].forEach(c => c.setAttribute("aria-pressed", String(c === b))); draw(); }); add(seg, b); });
+add(went, add(row, el("label", "", "Measure"), seg), host);
+function draw() { host.textContent = ""; bars("By role", D.by_role, host); bars("By kind of work", D.by_work, host); bars("By story or deliverable", D.by_story, host); }
+draw();
+
+// ---- stories
+const st = section("Stories and deliverables", "One row for each piece of work in the plan, in the plan's order. Rounds counts how often it was made and checked again. Cost, tokens and time are the sum of its calls, at list prices.");
+add(st, table([
+  { label: "Id", get: s => s.id }, { label: "What", wide: true, get: s => s.title }, { label: "Made by", get: s => s.maker },
+  { label: "Checked by", get: s => s.checker || "nobody" }, { label: "State", get: s => chip(...(STORY[s.status] || ["plain", "·", s.status])) },
+  { label: "Rounds", num: true, get: s => s.rounds || "" }, { label: "Cost", num: true, get: s => s.cost ? money(s.cost) : "" },
+  { label: "Tokens", num: true, get: s => s.tokens ? count(s.tokens) : "" }, { label: "Time", num: true, get: s => s.seconds ? time(s.seconds) : "" },
+  { label: "Files changed", num: true, get: s => s.files ? s.files + " in " + s.folders + (s.folders === 1 ? " folder" : " folders") : "" },
+  { label: "Waived", get: s => s.waived.join(", ") }], D.stories, "No plan yet."));
+
+// ---- checks
+const failedChecks = D.checks.filter(c => !c.ok);
+const ck = section("Checks that did not pass", "The program runs its own checks after every call and takes nobody's word for them. " + D.checks.length + " checks ran in this run. Listed here are the ones that failed, with what the program saw, and the ones the PM agent waived.");
+add(ck, table([
+  { label: "Story", get: c => c.step }, { label: "Round", num: true, get: c => c.round }, { label: "After", get: c => c.phase === "check" ? "the check" : "the making" },
+  { label: "Check", get: c => c.check }, { label: "Outcome", get: c => c.waived ? chip("warn", "■", "waived") : chip("bad", "✕", "failed") },
+  { label: "What the program saw", wide: true, get: c => c.detail }], failedChecks, "Every check passed."));
+
+// ---- waiting
+const wt = section("Waiting for you", "What only you can settle. The team kept working while these waited. Reply with the answer, approve or deny command and the id.");
+const W = D.waiting, list = el("ul", "plain");
+(W.questions || []).forEach(q => add(list, el("li", "", q.id + " question from " + q.from + ": " + q.question + " The team works under this assumption: " + q.working_assumption)));
+(W.waivers || []).forEach(w => add(list, el("li", "", w.id + " waiver in effect: " + w.check + " on " + w.step_id + ". Reason: " + w.reason)));
+(W.scope_proposals || []).forEach(p => add(list, el("li", "", p.id + " change to the scope: " + p.proposal + " Reason: " + p.reason)));
+(W.outbox || []).forEach(o => add(list, el("li", "", o.id + " waits to leave the machine: " + o.action + (o.command ? " Command: " + o.command : " (no command: yours to do by hand)"))));
+add(wt, list.children.length ? list : el("p", "empty", "Nothing waits for you."));
+
+// ---- the guard
+const gd = section("Stopped by the guard", "Each row is one action a role tried and was not allowed to do, with the reason it was given. A stop is the guard working. Many stops of one kind show a rule that the roles do not know, or a rule that is too strict.");
+add(gd, table([{ label: "Call", num: true, get: s => s.call }, { label: "Role", get: s => s.role }, { label: "Story", get: s => s.step },
+  { label: "Tool", get: s => s.tool }, { label: "What it tried", wide: true, get: s => s.target }, { label: "Reason given", wide: true, get: s => s.why }], D.stopped, "Nothing was stopped."));
+
+// ---- context
+const cx = section("What filled the roles' context", "Every tool call brings text back to the role, and the role reads it again on each later turn of that call, so a large answer early in a call is paid for many times. Characters are a rough stand-in for tokens: about four to a token in English. " + (D.largest.length ? "The table lists the " + D.largest.length + " largest answers of a tool in this run." : "This run recorded no tool calls: it was made before the guard existed, or its roles used no tools."));
+const toolRows = D.by_tool.map(t => ({ name: t.name, cost: 0, tokens: t.chars, seconds: 0, calls: t.calls }));
+const cxHost = el("div", "three"), cxBars = el("div", "bars"); add(cxBars, el("h3", "", "Characters returned, by kind of tool"));
+const topChars = Math.max(...toolRows.map(r => r.tokens), 0);
+toolRows.filter(r => r.tokens > 0).forEach(r => { const rw = el("div", "row"); rw.tabIndex = 0; const tr = el("div", "track"), b = el("div", "bar"); b.style.width = (r.tokens / topChars * 100) + "%";
+  add(rw, el("div", "name", r.name), add(tr, b), el("div", "num", count(r.tokens))); showTip(rw, count(r.tokens) + " characters · " + r.name, [r.calls + " tool call(s)"]); add(cxBars, rw); });
+if (!toolRows.some(r => r.tokens > 0)) add(cxBars, el("p", "empty", "Nothing recorded."));
+add(cx, add(cxHost, cxBars));
+add(cx, table([{ label: "Call", num: true, get: a => a.call }, { label: "Role", get: a => a.role }, { label: "Story", get: a => a.step }, { label: "Tool", get: a => a.tool },
+  { label: "What it asked for", wide: true, get: a => a.target }, { label: "Characters back", num: true, get: a => count(a.chars) }], D.largest, "Nothing recorded."));
+
+// ---- decisions
+const dc = section("Decisions of the PM agent", "Each decision in order, with its own summary. A part of a decision that the program rejected is listed with the program's reason.");
+add(dc, table([{ label: "No.", num: true, get: d => d.n }, { label: "Summary", wide: true, get: d => d.summary }, { label: "Said", get: d => d.status },
+  { label: "Rejected by the program", wide: true, get: d => (d.rejected || []).join(" ") }], D.decisions, "No decision yet."));
+
+// ---- calls
+const cs = section("Every call", "One row for each call to a model, in order. Tokens read are split into new text and text read again from the cache, which costs about a tenth. Choose a row to see what the role was asked, what it answered, its instructions and its tool calls.");
+const fl = el("div", "filters");
+const pick = (label, values) => { const s = el("select"); add(s, el("option", "", "all")); [...new Set(values)].filter(Boolean).sort().forEach(v => add(s, el("option", "", v)));
+  s.addEventListener("change", calls); add(fl, add(el("label", "", label), s)); return s; };
+const fRole = pick("Role", D.calls.map(c => c.role)), fStep = pick("Story", D.calls.map(c => c.step)), fWork = pick("Kind of work", D.calls.map(c => c.work));
+const fBad = el("input"); fBad.type = "checkbox"; fBad.addEventListener("change", calls); add(fl, add(el("label"), fBad, el("span", "", "only failed or stopped")));
+const callHost = el("div"); add(cs, fl, callHost);
+function block(parent, title, text) { if (!text) return; add(parent, el("h3", "", title), el("pre", "", text)); }
+function calls() {
+  callHost.textContent = "";
+  const rows = D.calls.filter(c => (fRole.value === "all" || c.role === fRole.value) && (fStep.value === "all" || c.step === fStep.value)
+    && (fWork.value === "all" || c.work === fWork.value) && (!fBad.checked || !c.ok || c.stopped));
+  if (!rows.length) { add(callHost, el("p", "empty", "No call fits.")); return; }
+  const t = el("table", "tight"), hr = el("tr");
+  [["No.", 1], ["Role"], ["Story"], ["Round", 1], ["Kind of work"], ["Model"], ["Turns", 1], ["New", 1], ["From cache", 1], ["Written", 1], ["Cost", 1], ["Time", 1], ["Tool calls", 1], ["Outcome"]]
+    .forEach(([label, num]) => add(hr, el("th", num ? "num" : "", label)));
+  add(t, add(el("thead"), hr)); const body = el("tbody");
+  rows.forEach(c => {
+    const tr = el("tr", "pick"); tr.tabIndex = 0;
+    const nTools = Object.values(c.tools || {}).reduce((a, b) => a + b, 0);
+    [[c.n, 1], [c.role], [c.step], [c.round, 1], [c.work], [c.model + (c.effort ? " · " + c.effort : "")], [c.turns, 1], [count(c.fresh + c.written), 1], [count(c.cached), 1], [count(c.out), 1],
+     [money(c.cost), 1], [time(c.seconds), 1], [nTools || "", 1]].forEach(([v, num]) => add(tr, el("td", num ? "num" : "", v)));
+    add(tr, add(el("td"), !c.ok ? chip("bad", "✕", "failed") : c.stopped ? chip("warn", "■", c.stopped + " stopped") : chip("good", "✓", "ok")));
+    const open = () => { if (tr.nextSibling && tr.nextSibling.className === "detail") { tr.nextSibling.remove(); return; }
+      const d = el("tr", "detail"), td = el("td"); td.colSpan = 14;
+      block(td, "What went wrong", c.error); block(td, "What it was asked", c.message || "(the prompt of this call was not kept)"); block(td, "What it answered", c.result);
+      if (c.actions.length) { add(td, el("h3", "", "Its tool calls, in order"));
+        add(td, table([{ label: "Tool", get: a => a.tool }, { label: "What", wide: true, get: a => a.target }, { label: "Characters back", num: true, get: a => a.chars === null || a.chars === undefined ? "" : count(a.chars) },
+          { label: "Outcome", get: a => a.ok ? "" : "stopped: " + a.why }], c.actions)); }
+      if (c.told && D.instructions[c.told]) { const det = el("details"); add(det, el("summary", "", "The role's instructions for this call (" + count(D.instructions[c.told].length) + " characters)"), el("pre", "", D.instructions[c.told])); add(td, det); }
+      add(td, el("div", "meta", "Kept in team/state/calls/" + c.folder)); add(d, td); tr.after(d); };
+    tr.addEventListener("click", open); tr.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(); } });
+    add(body, tr);
+  });
+  add(t, body); add(callHost, add(el("div", "scroll"), t));
+}
+calls();
+</script>
+</body>
+</html>

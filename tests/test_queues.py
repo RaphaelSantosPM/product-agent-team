@@ -35,6 +35,20 @@ class Queues(unittest.TestCase):
         queues.reply(q, "W1", "denied", "It is in the brief.")
         self.assertIn("the waiver of check-command on B1", queues.news_for_pm(q)[0])
 
+    def test_what_the_user_said_from_a_command_is_applied_in_order(self):
+        q = queues.empty()
+        queues.add_question(q, "Which language?", "English.", "the designer in S1")
+        queues.add_outbox(q, "Push the branch.", "To share it.", "the builder in S2", "git push origin main", "Delete the branch.")
+        queues.apply_replies(q, [{"id": "Q1", "state": "answered", "text": "Portuguese."}, {"comment": "Keep it short."},
+                                 {"id": "O1", "state": "failed", "text": "The command `git push origin main` ended with code 128."},
+                                 {"id": "Z9", "state": "approved"}])
+        self.assertEqual(queues.news_for_pm(q), [
+            "The user answered Q1 (Which language?): Portuguese.",
+            "The user approved O1 (Push the branch.), but carrying it out failed. The command `git push origin main` ended with code 128.",
+            "The user said: Keep it short."])
+        self.assertEqual(queues.count_waiting(q), 0, "an item that was tried no longer waits; the PM agent decides what follows")
+        self.assertEqual(queues.news_for_pm(q), [], "told once")
+
     def test_an_unknown_id_is_refused(self):
         self.assertIsNone(queues.reply(queues.empty(), "Q9", "answered", "x"))
 

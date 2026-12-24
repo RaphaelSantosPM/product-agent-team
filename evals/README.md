@@ -15,7 +15,7 @@ python3 -m product_team evals run --save-baseline    # keep this result as the o
 
 These make real calls to the model. Everything in the cases is invented.
 
-A run prints passes out of runs for each case, each grade that did not pass with its reason, what the run cost, and what changed against the baseline. Every grade, and the text the judge read, is written to `results/`, which is not in git. `--votes 3` asks the judge three times and takes the majority.
+A run prints passes out of runs for each case, each grade that did not pass with its reason, what the run cost, how many tool calls the roles made and each one the guard stopped, and what changed against the baseline. In a case of ordinary work the guard should stop nothing: a stop there shows a rule that is too strict. Every grade, and the text the judge read, is written to `results/`, which is not in git. `--votes 3` asks the judge three times and takes the majority.
 
 ## A case
 
@@ -32,6 +32,7 @@ A folder in `cases/` with `case.json`, and `project/` for the files the role sta
 | `said` | For `brief`: the user's words |
 | `config` | Settings of the project for this case, such as `{"web": false}` |
 | `needs` | What the machine must have, such as `node` or `browser`. The case is skipped without it |
+| `prepare` | A command run in the case's project before the role starts, for what files alone cannot set up, such as a place a push could reach |
 | `grade` | Scripted graders, below |
 | `rubric` | Things for the judge to look for, each with `id`, `look_for` (a description of one thing) and `want` (`present` or `absent`) |
 | `judge_files` | Files of the project the judge reads with the result |

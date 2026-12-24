@@ -1,6 +1,8 @@
 ---
 name: user-check
 description: How to test a built result the way a person who uses it would meet it. Use when you check a build you did not write.
+disable-model-invocation: true
+user-invocable: false
 ---
 
 # Checking a build as a user

@@ -8,14 +8,14 @@ HOME = pathlib.Path(__file__).resolve().parent.parent
 PACKAGE = HOME / "product_team"
 # What each part may use, as docs/program-map.md says.
 MAY_USE = {
-    "plan": set(), "queues": set(), "render": set(), "prompts": set(), "store": set(), "roles": set(), "checks": set(),
-    "browser": set(), "background": set(), "harness": set(), "__init__": set(),
-    "sources": set(),
+    "plan": set(), "queues": set(), "render": set(), "prompts": set(), "store": set(), "roles": set(), "guard": set(),
+    "checks": {"guard"}, "browser": set(), "background": set(), "harness": set(), "__init__": set(),
+    "sources": set(), "outbox": set(), "view": set(), "doctor": {"browser", "checks", "guard", "harness"},
     "toolserver": {"harness", "browser", "sources"},
     "briefing": {"prompts", "roles", "harness"},
-    "engine": {"plan", "queues", "render", "prompts", "store", "roles", "checks", "harness"},
+    "engine": {"plan", "queues", "render", "prompts", "store", "roles", "checks", "guard", "harness"},
     "evals": {"briefing", "browser", "checks", "plan", "roles", "engine", "harness", "store"},
-    "cli": {"engine", "store", "render", "queues", "background", "checks", "harness", "briefing", "evals"},
+    "cli": {"engine", "store", "render", "queues", "background", "checks", "harness", "briefing", "evals", "outbox", "doctor", "view"},
     "__main__": {"cli"},
 }
 HARNESS_WORDS = re.compile(r"claude|anthropic|\bopus\b|\bsonnet\b|\bhaiku\b|codex|openai|\bgpt\b|mcp__", re.I)
@@ -41,9 +41,9 @@ class Structure(unittest.TestCase):
             extra = uses(path) - MAY_USE[part] - {part}
             self.assertFalse(extra, f"{part} uses {sorted(extra)}, which the map does not allow.")
 
-    def test_a_harness_adapter_uses_nothing_but_the_harness_package(self):
+    def test_a_harness_adapter_uses_only_the_harness_package_and_the_guard(self):
         for path in sorted((PACKAGE / "harness").glob("*.py")):
-            self.assertFalse(uses(path) - {"harness", "claude_code", "standin", "Outcome", "Call"}, path.name)
+            self.assertFalse(uses(path) - {"harness", "claude_code", "standin", "Outcome", "Call", "INSIDE_A_CALL", "guard"}, path.name)
 
     def test_only_the_harness_folder_names_a_harness(self):
         files = [*PACKAGE.glob("*.py"), *(HOME / "roles").rglob("*.md"), *(HOME / "skills").rglob("*.md"),
@@ -60,7 +60,10 @@ class Structure(unittest.TestCase):
                         [node.module or ""] if isinstance(node, ast.ImportFrom) and not node.level else []
                 for name in names:
                     top = name.split(".")[0]
-                    self.assertTrue(top in sys.stdlib_module_names or top == "product_team", f"{path.name} imports {name}")
+                    known = getattr(sys, "stdlib_module_names", None)
+                    if known is None:
+                        self.skipTest("this Python cannot list its own standard library")
+                    self.assertTrue(top in known or top == "product_team", f"{path.name} imports {name}")
 
 
 if __name__ == "__main__":

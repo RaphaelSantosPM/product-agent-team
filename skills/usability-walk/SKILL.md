@@ -1,6 +1,8 @@
 ---
 name: usability-walk
 description: How to find where a person would get stuck, by walking each task step by step. Use when you review a design before it is built, and when you check a built product as a user.
+disable-model-invocation: true
+user-invocable: false
 ---
 
 # Walking a task as the person would

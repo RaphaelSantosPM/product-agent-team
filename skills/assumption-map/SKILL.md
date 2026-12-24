@@ -1,6 +1,7 @@
 ---
 name: assumption-map
 description: How to list what a plan takes for granted, rank it by risk, and choose the cheapest check for the riskiest. Use before a design or a build is planned, and whenever a new option is proposed.
+disable-model-invocation: true
 ---
 
 # Listing and ranking assumptions

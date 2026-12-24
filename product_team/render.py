@@ -80,9 +80,19 @@ def queue_page(queue):
     for item in queue["scope_proposals"]:
         lines.append(f"- **{item['id']}** ({item['state']}): {item['proposal']} Reason: {item['reason']}")
     lines += [] if queue["scope_proposals"] else ["None."]
-    lines += ["", "## Waiting to leave the machine", "", "Nothing here happens until you approve it."]
+    lines += ["", "## Waiting to leave the machine", "", "Nothing here happens until you approve it. Approving an item that has a "
+              "command runs exactly that command on your machine, as you, outside the sandbox. Read the command first; the "
+              "description beside it was written by an agent."]
     for item in queue["outbox"]:
-        lines.append(f"- **{item['id']}** ({item['state']}, from {item['from']}): {item['action']} Why: {item['why']}")
+        lines += ["", f"- **{item['id']}** ({item['state']}, from {item['from']}): {item['action']} Why: {item['why']}"]
+        if item.get("command"):
+            lines.append(f"  - Command: `{item['command']}`")
+            lines += [f"  - What the program can tell about it: {' '.join(item.get('about') or [])}"] if item.get("about") else []
+            lines.append(f"  - To undo it: {item.get('undo') or 'not said'}")
+        else:
+            lines.append("  - It has no command: it is for you to do by hand. When it is done, say so with `answer`.")
+        if item["state"] in ("done", "failed"):
+            lines.append(f"  - What happened: {item['answer']}")
     lines += [] if queue["outbox"] else ["None."]
     if queue["comments"]:
         lines += ["", "## What you told the team", ""] + [f"- {c['text']}" for c in queue["comments"]]
@@ -206,7 +216,10 @@ def record_page(run, plan, queue):
                            + (f" The user answered: {clean(q['answer'])}" if q.get("answer") else "")),
                 ("Changes to the scope that were proposed", "scope_proposals",
                  lambda x: f"{clean(x['proposal'])} Why: {clean(x.get('reason', ''))}"),
-                ("Waiting to leave the machine", "outbox", lambda o: f"{clean(o['action'])} Why: {clean(o.get('why', ''))}"))
+                ("Waiting to leave the machine, and what left it", "outbox",
+                 lambda o: f"{clean(o['action'])} Why: {clean(o.get('why', ''))}"
+                           + (f" Command: `{clean(o['command'])}`." if o.get("command") else "")
+                           + (f" What happened: {clean(o['answer'])}" if o["state"] in ("done", "failed") else "")))
     for title, key, text in sections:
         lines += [f"## {title}", ""]
         lines += [f"- **{i['id']}** ({i['state']}" + (f", from {i['from']}" if i.get("from") else "") + f"): {text(i)}"

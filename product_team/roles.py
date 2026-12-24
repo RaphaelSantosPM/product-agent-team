@@ -31,7 +31,9 @@ def split_front(text):
         indent = len(line) - len(line.lstrip())
         key, _, value = line.strip().partition(":")
         value = value.strip()
-        if value.startswith("[") and value.endswith("]"):
+        if len(value) > 1 and value[0] == value[-1] == '"':
+            value = value[1:-1].replace('\\"', '"')
+        elif value.startswith("[") and value.endswith("]"):
             value = [v.strip() for v in value[1:-1].split(",") if v.strip()]
         elif value in ("{}", ""):
             value = {} if value == "{}" or indent == 0 else value

@@ -6,13 +6,14 @@
 
 Every check returns {"id", "ok", "detail"}. The id is what a waiver names.
 """
-import fnmatch
 import json
 import pathlib
 import re
 import shutil
 import subprocess
 import sys
+
+from .guard import matches
 
 # No role may change these.
 USER_FILES = ("team/brief.md", "team/config.json")
@@ -104,8 +105,25 @@ def changed_files(root, since, ignore=()):
     return {"changed": keep(changed - added), "added": keep(added), "untracked": keep(untracked)}
 
 
-def _matches(path, patterns):
-    return any(fnmatch.fnmatch(path, pat) or path.startswith(pat.rstrip("*").rstrip("/") + "/") for pat in patterns)
+def write_rules(writes, kind, protected=()):
+    """Where a role may write, as patterns of the project. `writes` is notes, checks, project, or none for a role that only reads.
+
+    Returns {"never": [[pattern, reason], ...], "only": [patterns] or None}. This is the one place that says
+    it: the guard inside a call and the check after it both read these rules.
+    """
+    never = [[path, "It is the user's file. If it should say something else, raise a question."] for path in USER_FILES]
+    never += [["team/state/*", "It is the program's own record."]]
+    never += [[path, "The program writes this page itself."] for path in PROGRAM_PAGES]
+    owns_checks = writes == "checks"
+    if not (owns_checks or kind == "technology"):
+        never.append([CHECKS_FILE, "The check commands belong to the role that owns the checks. If a check is wrong, say so in "
+                                   "your result: a check is waived by the PM agent, never changed by the one it checks."])
+    if not owns_checks:
+        never += [[pattern, "It is a check, and checks belong to the role that owns them. If a check is wrong, say so in your result."]
+                  for pattern in protected]
+    only = None if writes == "project" else [] if writes == "none" else \
+        [NOTES + "*", *([CHECKS_FILE, *protected] if owns_checks else [])]
+    return {"never": never, "only": only}
 
 
 def outside_scope(changes, writes, kind, protected=()):
@@ -115,14 +133,12 @@ def outside_scope(changes, writes, kind, protected=()):
     role's area is only left behind: running a product creates such files. It is removed
     afterwards, so a check leaves the product as it found it.
     """
+    rules = write_rules(writes, kind, protected)
+
     def allowed(path, new_and_loose):
-        if path in USER_FILES:
+        if matches(path, [pattern for pattern, _ in rules["never"]]):
             return False
-        if path == CHECKS_FILE:
-            return writes == "checks" or kind == "technology"
-        if _matches(path, protected):
-            return writes == "checks"
-        if writes == "project" or path.startswith(NOTES):
+        if rules["only"] is None or matches(path, rules["only"]):
             return True
         return None if new_and_loose else False  # None: left behind
 

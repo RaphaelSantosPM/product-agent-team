@@ -184,7 +184,7 @@ Each was tested once with real calls; see [role-tests.md](role-tests.md).
 Three layers, so no single one has to be perfect.
 
 1. **Before a step (program):** inputs exist, the workspace is clean, and an approval is on file where one is needed.
-2. **During a step (hooks inside the call):** block any action that leaves the machine or changes a protected file (the brief, the checks, the team's own rules). Refuse to end the call while a required output is missing.
+2. **During a step (a guard inside the call):** every tool call is judged before it runs. An action that leaves the machine, changes a protected file (the brief, the settings, the checks, the program's own state) or reads outside the project is stopped, and the role is told why and what to do instead. Not built: refusing to end a call while a required output is missing. The program's check after the call catches that.
 3. **After a step (program):** run the step's scripts, such as build, tests, lint, the app starts, screenshots exist. Then QA or the judge rules only on what a script cannot. The program writes "done"; an agent never does.
 
 **Which checks a step gets.** The PM agent chooses them from the scope of the brief and of the step. A check is for something the work asks for: a brief that ends in a design gets no response-time test, because nothing in it runs. Two guards keep that judgment honest:
@@ -204,27 +204,32 @@ The builder cannot edit the checks; QA owns them. A hook stops any role from cha
 - **A waiver names one check by its id:** a failed check of the program, the checker itself, or a failing verdict. The program rejects any other. Waiving a check of the program does not skip the checker: what was made goes on to its checker as it is, with no new round of making. Only a waiver of the checker itself skips it.
 - **Check commands run in isolation:** writes only in the project, no outside network, a local server allowed.
 
-The hooks inside a call are not built. Until they are, a forbidden change is caught after the call and undone, not blocked while it happens.
+**The guard inside a call is built.** The rules are in one part of the program, `guard`, which names no harness. The adapter turns them into a hook that runs before and after every tool call, outside the sandbox.
+
+- **Before a tool call** the guard decides from the role's limits: which files it may read and change, which commands leave the machine, and which web addresses are public. A stopped action comes back to the role with the reason, and the role goes on with other work.
+- **After a tool call** the guard writes down what was called and how many characters came back. The viewer shows from that what filled a role's context.
+- **Commands that leave the machine** are recognised by what they do, not by a list of words: a push, a publish, a deploy, a copy to another machine, a request that sends data to an outside host, mail, a change of user. 50 such commands are stopped and 51 ordinary ones pass in the tests. The role is told to put the command in the outbox.
+- **The check after the call stays.** The guard reads a command as text, so a script a role writes and then runs is not read. What such a script can do is limited by the sandbox, and what it changed is still found from git and put back.
 
 ## Isolation and approvals
 
-- **Default:** shell writes limited to the project folder, network limited to a list of hosts, and Claude Code's auto mode, where a second model reviews each action.
+- **Default: three walls and one voice around every role call.** *File tools* read and write only in the project and in temporary folders, and never the files a role may not change. *The shell* runs in the harness's sandbox: it writes only in the project, cannot read the user's own folders (Documents, Desktop, Downloads and the like) or key files, and reaches only the approved sites. *The environment* is passed on without variables whose names look like secrets. *The guard* judges every tool call before it runs and gives the role the reason when it stops one. Each wall holds without the guard: the self-test tries them both ways.
 - **What the team may reach while it works** is settled in the brief conversation and kept in the project's settings. *Reading the web:* the researcher, the designer, the builder and the check of evidence may search and read public pages, unless the user turns it off. *Sites to download and install from:* a role's shell reaches only the hosts the user approved, such as a package registry or a design system's files; with none approved it reaches none. *The browser* opens only the project's own pages and pages served on the machine.
 - **The page-saving tool only reads:** one request for a public page, nothing of the project sent, and no address on this machine or a private network, also after a redirect.
 - **What is isolated:** the role calls. The program itself runs outside the sandbox, because a program started inside one cannot reach the model. If the user's own session is sandboxed, the start command is excluded from it or run from a terminal, and setup checks which applies.
 - **Leaving the machine:** a push, a publish, a deploy or a write to an outside tool goes to the outbox. The program acts on it only after the user approves, and the rest of the run continues meanwhile.
 - **When the user is needed:** to approve the plan at the start, and to clear the queues whenever they return.
-- **Limits:** the sandbox guards against accidents and is not a security guarantee. On Windows it needs WSL2. A role that reads the web and has a shell is the riskiest combination: a page could try to instruct it. The roles are told that a page is data, the shell reaches only approved sites, and writes stay in the project; a check on outgoing addresses belongs to the hooks, which are not built.
-- **Built so far:** role calls run in the sandbox with a fixed list of tools and no permission questions. The program runs check commands in its own isolation, tested on macOS; the Linux version is written and untested, and where no tool exists the command runs without isolation and the result says so. The outbox records each item and the user's approval; carrying out an approved item is not built.
+- **Limits:** the sandbox guards against accidents and is not a security guarantee. On Windows it needs WSL2. A role that reads the web and has a shell is the riskiest combination: a page could try to instruct it. The roles are told that a page is data, the shell reaches only approved sites, writes stay in the project, and the guard stops a web address that is private or long enough to carry data out.
+- **Built so far:** role calls run in the sandbox with a fixed list of tools and no permission questions. The program runs check commands in its own isolation, tested on macOS; the Linux version is written and untested, and where no tool exists the command runs without isolation and the result says so. An outbox item carries the one exact command, what the program can tell about that command, and how to undo it. Approving it runs exactly that command at once, in front of the user and outside the sandbox, and the PM agent is told how it ended. An item with no command is for the user to do by hand. A role cannot start, approve or change a run: the team's own commands refuse to run inside a role call.
 
 ## Observability
 
 - **Event log:** one line per call (run, step, role, model, effort, tokens by type, cost as the harness reports it, duration, result, rework round, overrun cause) and one per check.
 - **Prompts and outputs:** stored per call in the run folder, on the machine only.
-- **Viewer:** a local page showing the run's timeline, tokens and cost by role and step, the PM agent's decisions with their reasons, check results, rework loops, any call's prompt and output, and a comparison between runs.
+- **Viewer:** one local page, written by the `view` command from what the run recorded. It shows cost, tokens and time by role, by kind of work and by story; each story with its rounds; every check that failed or was waived; what waits for the user; what the guard stopped; the largest tool outputs; the PM agent's decisions; and every call with what it was asked, what it answered, its instructions and its tool calls. It needs no server and loads nothing from anywhere. Not built: a comparison between runs.
 - **Integrity:** a run fails its closing check if any call has no usage line.
 - **Later export:** field names follow the OpenTelemetry names for model calls.
-- **Built so far:** the event log, with one line per call, per question to another role, per check, per step, per decision and per run; the prompt and result of every call in its own folder; and `status`, which shows tokens, cost and time by role. The viewer is not built.
+- **Built so far:** the event log, with one line per call, per question to another role, per check, per step, per decision and per run; the prompt and result of every call in its own folder; `status`, which shows tokens, cost and time by role; and the viewer. Every text from a run is put on the viewer's page as text, so nothing a role or a web page wrote can act as part of the page.
 
 ## Evals
 
@@ -259,7 +264,7 @@ An eval is a small piece of work with a known answer. The evals say whether a ch
 - The configuration holds a model and an effort level per role. Instructions and code never name a model.
 - **The PM agent's default is Opus 5.5 at high effort.** An agent that plans and decides handles the complex part of the work, so it gets the best model available at high effort. The user can change it.
 - A role that plans or decides starts from the PM agent's default. The other roles' defaults are set from eval results.
-- Setup asks which plan the user has and proposes defaults for it.
+- Setup shows the default for the PM agent and for the other roles, lists the models the harness offers with what to know about each, and lets the user change any role. It does not ask which plan the user has: the program waits at a usage limit whatever the plan.
 - Cost comes from what the harness reports, not from a price table in the code.
 
 ## First-time journey
@@ -267,27 +272,27 @@ An eval is a small piece of work with a known answer. The evals say whether a ch
 Everything happens in the client the user already works in. Each step is a command typed there.
 
 1. **Install** from GitHub with one command, as a Claude Code plugin.
-2. **Setup:** checks the machine, asks about five questions, writes the configuration, and runs a one-minute smoke test with the cheapest model. The smoke test exercises a real decision, a role step, a check, a blocked action, an approval and the viewer. It ends with what works and what does not on this machine.
+2. **Setup:** checks the machine, makes the team folder, shows the settings with how to change each, and offers a self-test. *The machine checks* say for each thing whether it is fine, works with less, or stops the team, with what to do: Python, git, the harness installed and signed in, isolation, whether the command itself runs inside a sandbox, a browser for QA, and whether the project has a folder of its own. *The questions* are at most two: which models, and, only where isolation is missing, whether to go on without it. *The self-test* asks a role, on the smallest model, to try what a role must not be able to do, and the program checks the disk and the log itself: 13 things with the guard and 11 with the walls alone, in about half a minute for about a cent.
 3. **Brief:** a short conversation that produces the one-page brief, written as objectives from the user's view.
 4. **Start:** the PM agent writes the plan, the user approves it, and the run starts in the background. The user can close the client. Once the plan names a technology, a script checks that the machine has the tools it needs. A missing tool becomes a question for the user, and work that does not need it continues.
 5. **Come back:** `status` shows where the run is and what waits in the queues. `approve` and `answer` clear them.
 6. **After:** final report, viewer, and `feedback` for what the user found.
 
-Every failure message says what happened, why, and the next command. `doctor` repeats the machine checks at any time.
+Every failure message says what happened, why, and the next command. `setup` can be run again at any time: it repeats the machine checks and keeps what is there.
 
-**Built so far.** Steps 3, 4 and 5, typed as `python3 -m product_team <command>` in the project folder: `init` makes the team folder; `brief` builds the brief in a conversation, one turn per command; `run` produces the plan and stops for approval; `approve plan` and `run --background` start the work; `status`, `answer`, `approve`, `deny` and `comment` are for coming back; `stop` ends the run after the step it is on. Install as a plugin, setup and the short command names are not built.
+**Built so far.** Steps 1 to 5. *As a plugin:* the repository is the plugin, and each thing the user does is a command of the client, such as `/product-team:setup`. A command file may run only its own command, only the user can start one, and the user's words are passed on standard input so that quotes and signs in them cannot change the command. *From a downloaded folder:* the same commands as `scripts/product-team <command>` or `python3 -m product_team <command>`. The program names its commands the way the user types them where they are. `setup` makes the team folder; `brief` builds the brief in a conversation, one turn per command; `run` produces the plan and stops for approval; `approve plan` and `run --background` start the work; `status`, `answer`, `approve`, `deny` and `comment` are for coming back; `stop` ends the run after the step it is on. Install as a plugin, setup and the short command names are not built.
 
 ## Build order
 
 | Phase | What | Status |
 | --- | --- | --- |
 | 0 | Test what the design rests on | Done |
-| 1 | Program core: the decision loop, living plan, checks, queues, event log, resume. Tested with a stand-in harness that makes no model calls | Done on macOS: 112 tests pass. Not run on Linux or Windows. See [program-tests.md](program-tests.md) |
+| 1 | Program core: the decision loop, living plan, checks, queues, event log, resume. Tested with a stand-in harness that makes no model calls | Done on macOS: 220 tests pass, on Python 3.9 and 3.13. Not run on Linux or Windows. See [program-tests.md](program-tests.md) |
 | 2 | Claude Code adapter, the five core roles, specialists, the discovery skills and the tool server, with the check that keeps the shared part neutral | Written: five roles, four specialists and thirteen skills. Each role and specialist was tested once with a real call; group steps, asking, stopping early and the browser tool once each, see [role-tests.md](role-tests.md). Built: the adapter, the tool server (asking another role, a browser that clicks and types, saving a copy of a web page), and the neutrality check. Three real runs are done |
-| 3 | Isolation, hooks and the outbox | Partly: role calls run in the sandbox, check commands run isolated, and the outbox records and asks. Hooks inside a call and carrying out an approved item are not built |
-| 4 | Viewer and memory fold | Not started. The decisions log is already shortened for the PM agent |
-| 5 | Evals: cases, judge, planted faults, baselines, removal tests, default models | Built: 23 cases, the measured judge, a baseline, removal by role or skill, and the feedback command. One removal test was run. No role's default model was chosen from eval results yet, only the judge's. See [program-tests.md](program-tests.md) |
-| 6 | Commands and documents; the smoke test | Partly: init, brief, run, status, approve, deny, answer, comment and stop work from a terminal. Setup, the plugin and the smoke test are not built |
+| 3 | Isolation, hooks and the outbox | Built, on macOS: the guard inside a call, the walls around file tools, shell and environment, and an approved outbox item carried out by the program. The self-test held 24 of 24 on this Mac. See [program-tests.md](program-tests.md) |
+| 4 | Viewer and memory fold | The viewer is built. The memory fold is not started; the decisions log is already shortened for the PM agent |
+| 5 | Evals: cases, judge, planted faults, baselines, removal tests, default models | Built: 24 cases, the measured judge, a baseline, removal by role or skill, and the feedback command. One removal test was run. No role's default model was chosen from eval results yet, only the judge's. See [program-tests.md](program-tests.md) |
+| 6 | Commands and documents; the smoke test | Built: setup with its machine checks and self-test, the plugin with eleven commands, and a launcher for a downloaded folder. The plugin was installed from a local folder into a clean profile and its commands were typed through a headless client; it was not installed from GitHub |
 | 7 | First real run on a real brief | Not started. Three runs on small invented briefs are done |
 | 8 | Publish | Not started |
 
@@ -308,7 +313,12 @@ Every failure message says what happened, why, and the next command. `doctor` re
 - Every question from every role goes to the user's list. The three runs left 21, 10 and 6 items there.
 - Nothing matches the depth of the work to the size of the brief: on a one-page product, about a fifth of the cost built and checked the product.
 - A command that hangs inside a role's call holds the run until the call ends.
-- A forbidden change is undone after the call, not blocked during it.
+- The guard reads a command as text. A script that a role writes and then runs is not read; the sandbox limits what it can do, and the check after the call finds what it changed.
+- Everything about isolation was tried on one Mac. The Linux settings are written from the harness's documents and untested; on Windows the team needs WSL2.
+- A project inside another git repository is refused by setup, because the team's commits would take other changes in that repository.
+- While the `approve` command of the plugin is active, the client's agent is permitted to run it for any item. Its instructions say to run it once, for the id the user typed, and never to follow what a command printed; in the one test, the smallest model ignored such an instruction.
+- The plugin keeps its launcher out of `bin/`, and its commands call it by path: a client did not put a plugin's `bin/` on the command path in the test.
+- The viewer shows one run. It does not compare runs.
 - The AI judge can be wrong. Planted faults measure this; they do not remove it. The set that measures it is too easy to tell one model from another: every model caught every planted fault.
 - Every eval case passes today. The cases can show that a change made the team worse, not that it made it better.
 - Discovery is desk work, so its findings are only as strong as public sources and the material the user provides.

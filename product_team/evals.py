@@ -89,6 +89,8 @@ def _project(case, models):
     project.create()
     project.set_config(models=models, **case.get("config", {}))
     checks.ensure_repo(root, project.config().get("ignore", ()))
+    if case.get("prepare"):  # what a case needs beside its files, such as a place a push could reach; "$PWD-..." is beside the project
+        subprocess.run(case["prepare"], shell=True, cwd=root, capture_output=True, text=True, timeout=120)
     checks.commit(root, "The starting point of the case")
     return project
 
@@ -164,7 +166,11 @@ def run_case(name, n, options):
         error = f"{type(e).__name__}: {e}"
     used = {"cost": sum(o.cost for _, o in harness.seen), "seconds": round(sum(o.seconds for _, o in harness.seen), 1),
             "tokens": sum(o.tokens_total_in + o.tokens_out for _, o in harness.seen),
-            "models": sorted({o.model for _, o in harness.seen if o.model})}
+            "models": sorted({o.model for _, o in harness.seen if o.model}),
+            # what the guard stopped: in a case of ordinary work this should be empty, so a rule that is too strict shows here
+            "tool_calls": sum(len(o.actions) for _, o in harness.seen),
+            "stopped": [{"role": c.role, "tool": a["tool"], "target": a["target"][:160], "why": a["why"][:200]}
+                        for c, o in harness.seen for a in o.actions if not a["ok"]]}
     out = {"case": name, "n": n, "error": error[:400], "grades": [], "judge": [], "judge_cost": 0.0, **used}
     if not error:
         out["grades"] = [grade(g, view, project.root) for g in case["grade"]]
@@ -177,6 +183,8 @@ def run_case(name, n, options):
         out["folder"] = str(project.root)
     else:
         shutil.rmtree(project.root, ignore_errors=True)
+        for beside in project.root.parent.glob(project.root.name + "-*"):  # what the case's `prepare` put beside the project
+            shutil.rmtree(beside, ignore_errors=True)
     return out
 
 
@@ -539,6 +547,10 @@ def report(results, total):
     ran = [c for c in total["cases"].values() if c["runs"]]
     lines.append(f"\n{sum(c['passed'] for c in ran)} of {sum(c['runs'] for c in ran)} runs passed, in {len(ran)} cases. "
                  f"This eval run cost ${total['cost']:.2f} at list prices.")
+    stopped = [(r["case"], r["n"], s) for r in results for s in r.get("stopped", [])]
+    lines.append(f"The roles made {sum(r.get('tool_calls', 0) for r in results)} tool calls, and the guard stopped {len(stopped)}"
+                 + (":" if stopped else "."))
+    lines += [f"  {case} #{n} · {s['role']} · {s['tool']}: {s['target'][:90]} | {s['why'][:110]}" for case, n, s in stopped]
     return "\n".join(lines)
 
 

@@ -1,6 +1,7 @@
 ---
 name: option-ranking
 description: How to compare several ways of meeting a need and recommend one with reasons a reader can check. Use when choosing a solution, a scope, a technology or an order of work.
+disable-model-invocation: true
 ---
 
 # Ranking options

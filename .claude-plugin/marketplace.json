@@ -1,0 +1,14 @@
+{
+  "name": "product-agent-team",
+  "owner": {
+    "name": "RaphaelSantosPM"
+  },
+  "plugins": [
+    {
+      "name": "product-team",
+      "source": "./",
+      "description": "A team of agents that takes a brief from discovery to a built and checked product, and works for hours without you. You approve the plan and anything that leaves your machine."
+    }
+  ],
+  "description": "The product agent team: agents that take a brief from discovery to a built and checked product."
+}

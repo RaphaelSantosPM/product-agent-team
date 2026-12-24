@@ -61,7 +61,7 @@ class Roles(unittest.TestCase):
 
     def test_the_pm_agent_can_give_a_maker_a_skill_from_the_library(self):
         listed = roles.skills()
-        for name in ("problem-framing", "assumption-map", "test-design", "interview-guide", "option-ranking", "final-report", "brief"):
+        for name in ("problem-framing", "assumption-map", "test-design", "interview-guide", "option-ranking", "final-report", "brief-conversation"):
             self.assertIn(name, listed)
             self.assertTrue(listed[name])
         made = roles.compose("researcher", "findings", {}, ["assumption-map", "no-such-skill", "evidence-records"])

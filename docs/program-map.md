@@ -17,7 +17,11 @@ Each part is one file in `product_team/`. A part uses only the parts listed in i
 | `store` | The project's `team/` folder: layout, state files, event log, a record of every call | `Project` | nothing |
 | `roles` | Role files, skills and specialists, turned into instructions, a neutral tool list and a write scope | `compose`, `core`, `library`, `skills`, `schema` | nothing |
 | `checks` | What the program verifies itself: which files a step changed and whether its role may change them, the floor per kind of output, check commands run in isolation, and the git commits | `after_step`, `describe_floor`, `isolated`, `commit` | nothing |
-| `harness` | One call to a model through a harness. A folder: `claude_code` is the real one, `standin` gives scripted answers for tests. The only place that names a harness or a model | `Call`, `Outcome`, `load` | nothing |
+| `guard` | What a role may do, as rules that name no harness: which files it may read and change, which commands leave the machine, which web addresses are public, which variables are secrets | `limits`, `judge`, `describe`, `clean_env` | nothing |
+| `outbox` | Carries out one approved item: exactly its command, in the project, with what it printed kept | `carry_out` | nothing |
+| `view` | The viewer: turns a run's records into numbers and rows, and puts them into one page (`view.html`) that stands alone | `collect`, `page` | nothing |
+| `doctor` | What this machine has for the team, and a self-test of the limits around a role | `machine`, `probe` | `browser`, `checks`, `guard`, `harness` |
+| `harness` | One call to a model through a harness. A folder: `claude_code` is the real one, `standin` gives scripted answers for tests. The only place that names a harness or a model. An adapter also says what it needs on a machine (`check`), which models a user can choose (`models`), and turns the guard's rules into its own settings and a hook | `Call`, `Outcome`, `load` | `guard` |
 | `browser` | Drives a real browser as a person would: open, click, type, press, answer a prompt, read, take a picture. Only the project's files and pages on this machine | `walk`, `find` | nothing |
 | `toolserver` | What a role cannot do from inside its sandbox: ask another role, use the browser, save a copy of a web page | a tool server process | `harness`, `browser`, `sources` |
 | `briefing` | The brief conversation: one turn is one call to the planner | `turn`, `as_text` | `prompts`, `roles`, `harness` |
@@ -25,7 +29,15 @@ Each part is one file in `product_team/`. A part uses only the parts listed in i
 | `background` | Start a run detached from the client, find it again, stop it | `start`, `running`, `stop_now` | nothing |
 | `engine` | The loop: one decision, then each dispatched story made, checked and corrected between its maker and its checker, and the record | `run`, `call` | all of the above except `toolserver`, `briefing` and `background` |
 | `evals` | Cases with a known answer, run through the same calls as a run: scripted graders first, then an AI judge, which is itself measured on planted faults | `run`, `run_case`, `grade`, `measure_judge`, `compare` | `engine`, `briefing`, `browser`, `checks`, `plan`, `roles`, `harness`, `store` |
-| `cli` | The commands. The only part that reads arguments and prints | `main` | `engine`, `store`, `render`, `queues`, `background`, `checks`, `harness`, `briefing`, `evals` |
+| `cli` | The commands. The only part that reads arguments and prints | `main` | `engine`, `store`, `render`, `queues`, `background`, `checks`, `harness`, `briefing`, `evals`, `outbox`, `doctor`, `view` |
+
+`checks` and `engine` also use `guard`.
+
+Outside the program, for one client each:
+
+- `.claude-plugin/`: the manifest that makes this repository a plugin, and the list a client installs it from.
+- `clients/claude-code/skills/`: one file per command the user types in that client. Each may run only its own command, and only the user can start it.
+- `scripts/product-team`: the launcher. It finds a Python that can run the program and starts it from whatever folder the user is in.
 
 Nothing points back: no part but `evals` and `cli` uses `engine`, no part uses `cli`, and the parts in the first eight rows never use each other. A run never uses `evals`. The engine is handed a project and a harness; it does not create them.
 
@@ -40,7 +52,7 @@ All of it lives in the project, under `team/`. `store` is the only part that kno
 - `work/sources/`: copies of web pages, saved by the source tool. Each starts with the page's address and the day it was read.
 - `plan.md`, `decisions.md`, `queue.md`, `record.md`: pages for a person, rewritten by the program after every decision and step. `record.md` is the record of the run, which the final report is written from.
 - `work/screens/`: pictures the browser tool saved.
-- `state/`: the program's own files, not in git. `plan.json`, `queue.json`, `run.json`, `roles.json`, `sources.json` (the pages the source tool saved, with a fingerprint of each), `decisions.jsonl`, `events.jsonl`, and `calls/` with the prompt and result of every call.
+- `state/`: the program's own files, not in git. `plan.json`, `queue.json`, `run.json`, `roles.json`, `sources.json` (the pages the source tool saved, with a fingerprint of each), `decisions.jsonl`, `events.jsonl`, `replies.jsonl` (what the user typed, taken in by the run), `calls/` with the prompt, the result and the tool calls of every call, `outbox/` with what each carried-out command printed, `setup.json` (what setup found on this machine), and `view.html` (the viewer's page).
 
 - `feedback.md`: what the user found wrong after a run, in their words, added by the `feedback` command. Each entry is a candidate for an eval case.
 
@@ -54,7 +66,7 @@ Its statuses: `planned`, `running`, `ready` (passed its checks, not yet accepted
 
 - A new rule about what the PM agent may decide, or about who checks what: `plan`.
 - When a round counts as no improvement: `engine`, in `run_story`.
-- What the planner asks when the brief is built: `skills/brief`, not code.
+- What the planner asks when the brief is built: `skills/brief-conversation`, not code.
 - A new check the program runs, or a new kind of output with its floor: `checks`.
 - A new thing that waits for the user: `queues`, then `render` for its page.
 - What the PM agent or a role is told: `prompts`. What a role is: the files in `roles/` and `skills/`, not code.
@@ -65,7 +77,11 @@ Its statuses: `planned`, `running`, `ready` (passed its checks, not yet accepted
 - What the final report can say: `render.record_page`, and the `final-report` skill.
 - What a role may write: the `writes` line of its role file (`notes`, `checks` or `project`); the rule itself is in `checks`.
 - A new eval case: a folder in `evals/cases/`; see `evals/README.md`. A new kind of grader: `evals.grade`. What the judge is told: `evals/judge.md`, and measure it again after any change.
-- A new command: `cli`.
+- A new command: `cli`, and a file for it in `clients/claude-code/skills/`; `tests/test_plugin` fails until both exist.
+- What a role may read, change or run, and what counts as leaving the machine: `guard`. How one harness enforces it: its adapter.
+- What setup checks on a machine: `doctor.machine`; what only one harness needs: that adapter's `check`.
+- What the viewer shows: `view.collect` for the numbers, `view.html` for the page.
+- A model a user can choose, or a default: the adapter.
 - The order of work inside one turn of the loop: `engine`, and only there.
 
 ## Structure checks
@@ -75,6 +91,7 @@ Its statuses: `planned`, `running`, `ready` (passed its checks, not yet accepted
 - The program needs only the standard library: the same test.
 - Each part alone: `python3 -m unittest tests.test_plan -q`, and the same for `queues`, `checks`, `roles`, `store`, `prompts`.
 - The loop, with stand-in agents and no model call: `python3 -m unittest tests.test_engine -q`
+- The plugin: every command has its file, may run only itself, and only the user starts it: `python3 -m unittest tests.test_plugin -q`
 - All: `python3 -m unittest discover -s tests -t . -q`
 
 ## Choices
@@ -100,4 +117,9 @@ Its statuses: `planned`, `running`, `ready` (passed its checks, not yet accepted
 - **The judge is shown a number for each thing, never the id of the grade.** An id states the wanted outcome, and a judge that saw the ids answered whether the id was true, against its own reason.
 - **What the judge read is kept with the result,** so `evals rejudge` can ask again, for example on another model, without making the work again. `--votes` asks it several times and takes the majority; the default is once.
 - **Every case with a planted fault has a clean twin.** A checker that fails everything would pass every fault case; the twin measures the false alarm.
-- **The outbox records and asks.** Carrying out an approved item is not built.
+- **Approving an outbox item is what carries it out.** The user's `approve` command runs exactly the command the item shows, at once and in front of them, outside the sandbox. The run itself never carries anything out.
+- **One writer per file.** The user's commands add lines to `state/replies.jsonl`; only the run writes `queue.json`, and takes the replies in at its next step. An earlier version let both write the list, and a reply typed while the team worked was lost.
+- **The rules a role works under are in `guard`, and each harness enforces them its own way.** The rules can then be tested without a model, and a second harness reuses them.
+- **Each wall holds without the guard.** The self-test runs once with the guard only writing down, so that a wall that depended on it would show.
+- **A command reads standard input only when it is given a `-`.** An earlier version read it whenever no words were typed, and a command then waited forever on an input nobody wrote to.
+- **The whole repository is the plugin.** A client copies a plugin's folder when it installs it, so the program has to be inside that folder.

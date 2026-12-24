@@ -10,6 +10,7 @@ Each answer is a dictionary:
   delete   [path] files it removes
   commit   a message: commit what it wrote, as a real builder would
   error    make the call fail with this text; error_kind says how ("limit", "harness", "no_result")
+  actions  the tool calls to report, as the guard would have written them down
 A role with no answers left gets the last answer of "*", or a plain "done".
 """
 import json
@@ -35,6 +36,12 @@ class Harness:
 
     def default_models(self):
         return {"default": {"model": "standin", "effort": ""}}
+
+    def models(self):
+        return {"names": [("standin", "scripted answers, no model")], "efforts": ["low", "high"], "example": ["pm=standin:high"]}
+
+    def check(self):
+        return [dict(row) for row in self.script.get("machine", [])] if isinstance(self.script, dict) else []
 
     def _next(self, role, memory=None):
         if callable(self.script):
@@ -74,4 +81,5 @@ class Harness:
         if result is not None and call.schema is not None and "verdict" in (call.schema.get("properties") or {}):
             result = {**DONE["result"], **result}  # a role result: fill what the script left out
         return Outcome(ok=True, result=result, text=answer.get("text", ""), tokens_in=100, tokens_out=50,
-                       cost=0.0, seconds=0.01, turns=1, model="standin", side_calls=list(answer.get("side_calls") or []))
+                       cost=0.0, seconds=0.01, turns=1, model="standin", side_calls=list(answer.get("side_calls") or []),
+                       actions=list(answer.get("actions") or []))

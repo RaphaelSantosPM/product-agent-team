@@ -1,6 +1,7 @@
 ---
 name: problem-framing
 description: How to frame a problem before anyone proposes a solution. Use at the start of discovery, when a brief names a solution without the need behind it, or when the team disagrees about what it is solving.
+disable-model-invocation: true
 ---
 
 # Framing the problem

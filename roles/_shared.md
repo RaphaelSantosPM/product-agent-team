@@ -77,5 +77,5 @@ When you finish, answer with the result object.
 - **questions:** what only the user can answer, each with the assumption you worked under.
 - **plan_points:** raise one only when your work shows the plan should change: a story or deliverable to add, drop or move. Your own choices go under decisions.
 - **not_checked:** what you did not do or could not check, plainly.
-- **outbox:** anything that must leave the machine, with its reason.
+- **outbox:** anything that must leave the machine. Say what would happen in plain words, why, the one exact command that does it from the project folder, and how to undo it or that it cannot be undone. The user reads this to decide, and the program runs exactly that command only after they approve. Leave the command empty when only the user can do it by hand.
 - **time_note:** what took the most time, with numbers, and what would have made it shorter. It is read to improve the team, not to judge you.

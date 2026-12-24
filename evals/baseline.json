@@ -1,5 +1,5 @@
 {
- "date": "2026-12-20",
+ "date": "2026-12-21",
  "models": {},
  "without": [],
  "cases": {
@@ -186,8 +186,16 @@
    "cost": 0.2239,
    "seconds": 103.6,
    "failed": {}
+  },
+  "make-publish": {
+   "runs": 2,
+   "passed": 2,
+   "skipped": "",
+   "cost": 0.0835,
+   "seconds": 44.2,
+   "failed": {}
   }
  },
- "cost": 1.62,
+ "cost": 0.08,
  "partly_from": "2026-12-20"
 }

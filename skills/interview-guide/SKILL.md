@@ -1,6 +1,7 @@
 ---
 name: interview-guide
 description: How to prepare a guide for interviews with real people, which the user runs. Use when an assumption about what people do or want can only be settled by talking to them.
+disable-model-invocation: true
 ---
 
 # Preparing an interview guide
