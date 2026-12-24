@@ -292,7 +292,7 @@ Every failure message says what happened, why, and the next command. `setup` can
 | 3 | Isolation, hooks and the outbox | Built, on macOS: the guard inside a call, the walls around file tools, shell and environment, and an approved outbox item carried out by the program. The self-test held 24 of 24 on this Mac. See [program-tests.md](program-tests.md) |
 | 4 | Viewer and memory fold | The viewer is built. The memory fold is not started; the decisions log is already shortened for the PM agent |
 | 5 | Evals: cases, judge, planted faults, baselines, removal tests, default models | Built: 24 cases, the measured judge, a baseline, removal by role or skill, and the feedback command. One removal test was run. No role's default model was chosen from eval results yet, only the judge's. See [program-tests.md](program-tests.md) |
-| 6 | Commands and documents; the smoke test | Built: setup with its machine checks and self-test, the plugin with eleven commands, and a launcher for a downloaded folder. The plugin was installed from a local folder into a clean profile and its commands were typed through a headless client; it was not installed from GitHub |
+| 6 | Commands and documents; the smoke test | Built: setup with its machine checks and self-test, the plugin with eleven commands, and a launcher for a downloaded folder. The plugin was installed from a local folder into a clean profile and its commands were typed through a headless client. After publishing, it was installed from GitHub into a clean profile, where its launcher ran setup |
 | 7 | First real run on a real brief | Not started. Three runs on small invented briefs are done |
 | 8 | Publish | Not started |
 

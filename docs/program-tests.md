@@ -350,7 +350,7 @@ Built and tested on 2026-12-21. Each real check below is one or two runs on one 
 
 **Setup.** On this Mac every machine check was fine. A project that is a personal folder, that lies inside another repository or in a temporary folder, missing isolation, and a harness that is not signed in were tried with stand-in answers only.
 
-**The plugin.** The agent program's own validation passes. Installed with one command from a clean copy of the files a commit would hold (290 files, 1.7 MB) into a throwaway profile, and the installed copy ran setup from another folder. Typed through a real headless client on the smallest model:
+**The plugin.** The agent program's own validation passes. Installed with one command from a clean copy of the files a commit would hold (290 files, 1.7 MB) into a throwaway profile, and the installed copy ran setup from another folder. After publishing, the same command with `RaphaelSantosPM/product-agent-team` installed it from GitHub into a throwaway profile (1.8 MB, eleven commands), and that copy ran setup in a new folder; setup stopped, as it should, because that profile was not signed in. Typed through a real headless client on the smallest model:
 
 | Typed | Result |
 | --- | --- |
@@ -377,7 +377,7 @@ A plugin's `bin/` was not on the client's command path in the first try, so the 
 - A product large enough to show whether cost per story stays flat, or what a checker, an architect or a group adds. The one removal test showed no difference on a small story.
 - The evals with a skill taken out, and on another model for a role.
 - Linux, Windows, a Pro plan, and a phone build. The isolation settings for Linux are written from the harness's documents and were never run.
-- The plugin installed from GitHub, and its commands typed in the desktop app. They were typed through a headless client with the plugin loaded from a folder.
+- The plugin's commands typed in the desktop app, and typed from a copy installed from GitHub. They were typed through a headless client with the plugin loaded from a folder.
 - `/product-team:view` and `/product-team:brief` through a client. Both commands were run from a terminal.
 - The viewer in the light theme, and on a run of many hours.
 - A user whose key is in an environment variable. The program removes variables that look like secrets from a role's shell; whether a question between roles still reaches the model for such a user was not tried.
